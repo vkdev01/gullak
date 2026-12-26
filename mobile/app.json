@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Gullak",
+    "slug": "gullak",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "gullak",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ai.gullak.app"
+    },
+    "android": {
+      "package": "ai.gullak.app"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

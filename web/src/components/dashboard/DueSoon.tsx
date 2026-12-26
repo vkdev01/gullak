@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { addDays, money, shortDate, todayISO } from "@/lib/format";
-import { ledgerHref } from "@/lib/links";
+import { addDays, money, shortDate, todayISO } from "@gullak/core/format";
+import { ledgerHref } from "@gullak/core/links";
 import type { Dashboard } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

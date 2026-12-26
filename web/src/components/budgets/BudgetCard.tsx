@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import type { BudgetStatus, BudgetSuggestion } from "@/lib/api";
-import { statusLabel } from "@/lib/budgets";
-import { money, parseRupees } from "@/lib/format";
-import { ledgerHref, spendLink } from "@/lib/links";
+import { statusLabel } from "@gullak/core/budgets";
+import { money, parseRupees } from "@gullak/core/format";
+import { ledgerHref, spendLink } from "@gullak/core/links";
 import s from "./budgets.module.scss";
 
 type Props = {

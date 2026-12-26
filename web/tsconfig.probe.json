@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": ".probe",
+    "rootDir": "..",
+    "baseUrl": ".",
+    "paths": { "@gullak/core/*": ["../packages/core/src/*"] }
+  },
+  "include": [
+    "src/lib/api/demo.ts",
+    "../packages/core/src/sarvam/*.ts",
+    "../packages/core/src/*.ts",
+    "../packages/core/src/api/types.ts"
+  ]
+}

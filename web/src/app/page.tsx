@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDashboard } from "@/hooks/useDashboard";
+import { useDashboard } from "@gullak/core/hooks/useDashboard";
 import { isDemoMode, resetDemoData } from "@/lib/api";
 import AskBar from "@/components/dashboard/AskBar";
 import BudgetStrip from "@/components/dashboard/BudgetStrip";

@@ -2,9 +2,9 @@
 
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
-import { money } from "@/lib/format";
+import { money } from "@gullak/core/format";
 import { isDemoMode, type Category, type Txn } from "@/lib/api";
-import type { LedgerView } from "@/hooks/useLedger";
+import type { LedgerView } from "@gullak/core/hooks/useLedger";
 import DayGroup from "./DayGroup";
 import s from "./ledger.module.scss";
 

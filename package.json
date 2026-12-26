@@ -1,0 +1,14 @@
+{
+  "name": "gullak",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "web",
+    "mobile"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck -w @gullak/core && npm run typecheck -w @gullak/web",
+    "check:web": "npm run typecheck -w @gullak/web && npm run check:demo -w @gullak/web && npm run check:sarvam -w @gullak/web",
+    "build:web": "npm run build -w @gullak/web"
+  }
+}

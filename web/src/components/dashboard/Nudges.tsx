@@ -5,10 +5,10 @@ import KeyPrompt from "@/components/sarvam/KeyPrompt";
 import SpeakButton from "@/components/sarvam/SpeakButton";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Select from "@/components/ui/Select";
-import { useSarvamKey } from "@/hooks/useSarvamKey";
+import { useSarvamKey } from "@gullak/core/hooks/useSarvamKey";
 import { api, type Dashboard, type GroupRow } from "@/lib/api";
-import { LANGUAGES, translate } from "@/lib/sarvam/client";
-import { buildNudges } from "@/lib/sarvam/nudges";
+import { LANGUAGES, translate } from "@gullak/core/sarvam/client";
+import { buildNudges } from "@gullak/core/sarvam/nudges";
 
 const LANGUAGE_STORAGE = "gullak.nudge_language";
 

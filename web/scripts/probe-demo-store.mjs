@@ -9,6 +9,22 @@
  * Run with: npm run check:demo
  */
 import { createRequire } from "node:module";
+import Module from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The probe compiles the shared core next to the demo store; resolve @gullak/core/*
+// to that build, because node cannot run the TypeScript sources.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const coreDir = path.join(here, "..", ".probe", "packages", "core", "src");
+const resolve = Module._resolveFilename;
+Module._resolveFilename = function (request, ...rest) {
+  if (typeof request === "string" && request.startsWith("@gullak/core/")) {
+    return resolve.call(this, path.join(coreDir, request.slice("@gullak/core/".length) + ".js"), ...rest);
+  }
+  return resolve.call(this, request, ...rest);
+};
+
 
 const require = createRequire(import.meta.url);
 const store = new Map();
@@ -21,7 +37,7 @@ globalThis.window = {
   },
 };
 
-const DEMO = "../.probe/api/demo.js";
+const DEMO = "../.probe/web/src/lib/api/demo.js";
 
 function load() {
   delete require.cache[require.resolve(DEMO)];

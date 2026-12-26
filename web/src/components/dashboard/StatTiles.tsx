@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { money } from "@/lib/format";
-import { flowLink, ledgerHref, spendLink } from "@/lib/links";
+import { money } from "@gullak/core/format";
+import { flowLink, ledgerHref, spendLink } from "@gullak/core/links";
 import type { Dashboard } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import CategoryPicker from "@/components/ui/CategoryPicker";
 import Select from "@/components/ui/Select";
 import { isDemoMode, type Account, type Category } from "@/lib/api";
-import type { LedgerFilters, LedgerView } from "@/hooks/useLedger";
+import type { LedgerFilters, LedgerView } from "@gullak/core/hooks/useLedger";
 import s from "./ledger.module.scss";
 
 type Props = {

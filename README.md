@@ -47,17 +47,25 @@ and entries the agent looks up, the merchant rows you ask it to categorise and t
 ## Layout
 
 ```
-gullak/
-├── web/                    the Next.js app — everything front end lives here
+gullak/                     npm workspaces: packages/* · web · mobile
+├── packages/core/          @gullak/core — everything shared by web and mobile
+│   └── src/
+│       ├── api/            types · client (transport) · index (the api object)
+│       ├── sarvam/         agent · capture · advice · nudges · client
+│       ├── hooks/          data and UI state, one hook per concern
+│       └── plan · budgets · recurring · flows · csv · parse · format · merchants · tags · links
+├── web/                    the Next.js app — screens only
 │   ├── src/
 │   │   ├── app/            routes only (App Router)
 │   │   ├── components/     layout/ · ui/ · dashboard/ · ledger/ · import/ · review/ · accounts/
-│   │   ├── hooks/          data and UI state, one hook per concern
-│   │   ├── lib/            api/ (client, demo, types) · format · parse · csv · merchants · plan · recurring
+│   │   ├── hooks/          useHotkeys (desktop only)
+│   │   ├── lib/api/        demo.ts (browser store) and the web wiring for the core
 │   │   ├── styles/         tokens, mixins, globals
 │   │   └── config/         site metadata, navigation
 │   ├── next.config.mjs     static export + basePath
 │   └── package.json
+├── mobile/                 the Expo app (expo-router); same core, native screens
+│   └── src/                app/ (tabs) · theme.ts · storage.ts (AsyncStorage) · api.ts
 ├── api/                    the FastAPI service
 │   ├── app/                main, models, schemas, security, routers/, services/, seed
 │   ├── migrations/         001_init … 006, including row-level security

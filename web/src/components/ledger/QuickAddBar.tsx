@@ -4,10 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import { useQuickAdd, type QuickAddInput } from "@/hooks/useQuickAdd";
+import { useQuickAdd, type QuickAddInput } from "@gullak/core/hooks/useQuickAdd";
 import type { Account } from "@/lib/api";
-import { ACCOUNT_TYPE_LABEL } from "@/lib/flows";
-import { money, shortDate } from "@/lib/format";
+import { ACCOUNT_TYPE_LABEL } from "@gullak/core/flows";
+import { money, shortDate } from "@gullak/core/format";
 import s from "./ledger.module.scss";
 
 type Props = {

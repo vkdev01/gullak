@@ -8,12 +8,12 @@ import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Select from "@/components/ui/Select";
-import { useSarvamKey } from "@/hooks/useSarvamKey";
+import { useSarvamKey } from "@gullak/core/hooks/useSarvamKey";
 import { api, type Account, type Category, type Txn } from "@/lib/api";
-import { money, shortDate, todayISO } from "@/lib/format";
-import { matchMerchant } from "@/lib/merchants";
-import { parseSpoken } from "@/lib/sarvam/capture";
-import { transcribe } from "@/lib/sarvam/client";
+import { money, shortDate, todayISO } from "@gullak/core/format";
+import { matchMerchant } from "@gullak/core/merchants";
+import { parseSpoken } from "@gullak/core/sarvam/capture";
+import { transcribe } from "@gullak/core/sarvam/client";
 
 type Props = {
   accounts: Account[];

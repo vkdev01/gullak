@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import CategoryPicker from "@/components/ui/CategoryPicker";
 import Select from "@/components/ui/Select";
 import { api, type BudgetStatus, type BudgetSuggestion, type Category } from "@/lib/api";
-import { money, parseRupees } from "@/lib/format";
+import { money, parseRupees } from "@gullak/core/format";
 import s from "./budgets.module.scss";
 
 type Props = {

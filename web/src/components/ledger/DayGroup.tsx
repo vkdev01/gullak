@@ -1,6 +1,6 @@
 "use client";
 
-import { dayLabel, money } from "@/lib/format";
+import { dayLabel, money } from "@gullak/core/format";
 import type { Category, Txn } from "@/lib/api";
 import LedgerRow from "./LedgerRow";
 import s from "./ledger.module.scss";

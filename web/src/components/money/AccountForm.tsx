@@ -4,8 +4,8 @@ import { useState } from "react";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import { api, type Account } from "@/lib/api";
-import { ACCOUNT_TYPE_LABEL, INVESTMENT_TYPES, SPENDING_TYPES, isInvestment } from "@/lib/flows";
-import { parseRupees } from "@/lib/format";
+import { ACCOUNT_TYPE_LABEL, INVESTMENT_TYPES, SPENDING_TYPES, isInvestment } from "@gullak/core/flows";
+import { parseRupees } from "@gullak/core/format";
 import s from "./money.module.scss";
 
 const HINTS: Record<string, string> = {

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup env api web dev test test-api test-web typecheck build check \
+.PHONY: help setup env api web dev mobile test test-api test-web typecheck build check \
         up down reset-db clean
 
 # The API needs 3.12: newer interpreters lack wheels for some dependencies.
@@ -18,10 +18,10 @@ help: ## Show this help
 	@echo ""
 	@echo "  Run on the in-browser demo store: make web WEB_API=   (no API needed)"
 
-setup: $(VENV)/bin/python env ## Install API and web dependencies
+setup: $(VENV)/bin/python env ## Install API, web and mobile dependencies
 	$(PY) -m pip install --quiet --upgrade pip
 	$(PY) -m pip install --quiet -r api/requirements-dev.txt
-	cd web && npm install
+	npm install
 	@echo ""
 	@echo "Next:  make dev     # API :$(API_PORT) + web :$(WEB_PORT)"
 	@echo "       make check   # everything CI runs"
@@ -55,8 +55,15 @@ test-web: typecheck ## Web typecheck + demo-store and Sarvam probes
 	cd web && npm run -s check:sarvam
 	@rm -rf web/.probe
 
-typecheck: ## TypeScript, no emit
+typecheck: ## TypeScript, no emit (core + web)
+	npm run -s typecheck -w @gullak/core
 	cd web && npm run -s typecheck
+
+core: ## Typecheck the shared core
+	npm run -s typecheck -w @gullak/core
+
+mobile: ## Start the Expo app (needs EXPO_PUBLIC_API_URL for live data)
+	cd mobile && npm run start
 
 build: ## Static export to web/out (stop `make web` first: they share .next)
 	cd web && npm run build

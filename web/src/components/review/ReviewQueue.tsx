@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import CategoryPicker from "@/components/ui/CategoryPicker";
-import { money } from "@/lib/format";
+import { money } from "@gullak/core/format";
 import type { Category, ReviewRow } from "@/lib/api";
-import type { Suggestion } from "@/lib/sarvam/capture";
+import type { Suggestion } from "@gullak/core/sarvam/capture";
 import s from "./review.module.scss";
 
 type Props = {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ledgerHref, spendLink } from "@/lib/links";
+import { ledgerHref, spendLink } from "@gullak/core/links";
 import type { Dashboard, Insight } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

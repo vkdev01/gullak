@@ -6,7 +6,7 @@ import { MODE_STORAGE } from "@/components/layout/ModeSwitch";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
-import { ASK_STORAGE } from "@/hooks/useAgent";
+import { ASK_STORAGE } from "@gullak/core/hooks/useAgent";
 
 /** Hands a question from the dashboard to the assistant. */
 export default function AskBar() {
