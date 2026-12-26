@@ -92,7 +92,8 @@ export function assess({ dashboard: d, summary, budgets, recurring, needsReview 
 
   if (!d.goals.length) add("tip", "No savings goals", "Name a goal with an amount, so saving has a target.");
 
-  const subscriptions = recurring.filter((r) => r.is_subscription);
+  // rent, loans and instalments recur but are not something to "check you still need"
+  const subscriptions = recurring.filter((r) => r.is_subscription && !/rent|emi|loan|sip|insurance/i.test(r.merchant));
   if (subscriptions.length) {
     add(
       "tip",
