@@ -9,6 +9,7 @@ import DueSoon from "@/components/dashboard/DueSoon";
 import GoalsRail from "@/components/dashboard/GoalsRail";
 import HeroCard from "@/components/dashboard/HeroCard";
 import InsightList from "@/components/dashboard/InsightList";
+import Nudges from "@/components/dashboard/Nudges";
 import SetupChecklist from "@/components/dashboard/SetupChecklist";
 import SpendChart from "@/components/dashboard/SpendChart";
 import WhereItWent from "@/components/dashboard/WhereItWent";
@@ -108,7 +109,11 @@ export default function DashboardPage() {
         </div>
 
         <div className={s.span12}>
-          <AskGullak data={dashboard} />
+          <AskGullak />
+        </div>
+
+        <div className={s.span12}>
+          <Nudges data={dashboard} />
         </div>
 
         <div className={s.span8}>
