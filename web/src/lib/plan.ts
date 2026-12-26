@@ -6,7 +6,9 @@
  * port, not a second opinion: when NEXT_PUBLIC_API_URL is set none of it runs.
  */
 
-export const toISO = (d: Date) => d.toISOString().slice(0, 10);
+// local calendar date: toISOString() would give yesterday before 05:30 in India
+export const toISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export function addMonths(day: Date, months: number): Date {
   const d = new Date(day.getTime());

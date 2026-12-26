@@ -1,5 +1,7 @@
 /** Money and date formatting. Money is always integer paise in, string out. */
 
+import { toISO } from "./plan";
+
 const INR = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -21,12 +23,12 @@ export function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+export const todayISO = () => toISO(new Date());
 
 export function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00`);
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return toISO(d);
 }
 
 export function dayLabel(iso: string): string {
