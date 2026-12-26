@@ -1,7 +1,8 @@
 # React Native app — port plan
 
 **Status:** planned, not started. **Branch:** `feat/react-native-app`.
-**Out of hackathon scope:** this is post-30-December work; the web app stays the submission.
+**Ends up on main:** main carries the web app, the mobile app and one shared core. The web app
+stays the hackathon submission and its behaviour does not change.
 
 ## Goal
 
@@ -14,43 +15,66 @@ existing core.
 Screens: Assistant (default), Dashboard, Ledger, Review, Budgets, Goals, Income, Savings,
 Accounts, Import, Settings, Login.
 
-Not in scope: the localStorage demo store, the command palette and keyboard shortcuts, PDF
-statements and SMS parsing (MVP 3), offline sync.
+Not in scope: the localStorage demo store on mobile, the command palette and keyboard shortcuts,
+PDF statements and SMS parsing (MVP 3), offline sync.
 
-## Reuse map
-
-| Layer | Lines | Reuse | What changes |
-| --- | --- | --- | --- |
-| `api/` FastAPI service | — | 100% | nothing |
-| `web/src/lib/sarvam` | 1,363 | 100% | nothing; plain `fetch` |
-| `plan`, `budgets`, `recurring`, `csv`, `format`, `merchants`, `flows` | ~2,200 | 100% | nothing; no DOM calls |
-| `web/src/lib/api/types.ts` | 270 | 100% | nothing |
-| 11 of 14 hooks | ~800 | 100% | nothing; React state over the api client |
-| `useSarvamKey`, `useChatModel`, `useAgent` | — | small edit | `localStorage` → storage adapter, `window` events → emitter |
-| `web/src/lib/api/client.ts` | 57 | small edit | storage swap, 401 redirect via a router hook |
-| 49 components + 28 SCSS modules | 4,567 | logic only | JSX and SCSS rewritten as RN views + StyleSheet |
-| `MicButton`, `SpeakButton` | — | rewrite | `MediaRecorder`/`Audio` → `expo-audio` |
-| `web/src/lib/api/demo.ts` | 1,143 | dropped | the app talks to FastAPI instead |
-| `useHotkeys` | — | dropped | desktop only |
-
-## Target layout
+## Final layout on main
 
 ```
 gullak/
-├── api/                  unchanged
-├── web/                  imports the shared core
-├── mobile/               Expo app (expo-router)
-│   ├── app/              routes: (tabs)/assistant, ledger, dashboard, budgets, goals, …
-│   └── src/              screens, components, theme.ts (from _tokens.scss)
-└── packages/core/        shared TS: api types + client, sarvam, plan, budgets, recurring, csv
+├── package.json              npm workspaces root: ["packages/*", "web", "mobile"]
+├── package-lock.json         one lockfile for the workspace
+├── packages/core/            @gullak/core — everything shared, in one place
+│   └── src/
+│       ├── api/              types.ts, client.ts (transport), storage.ts (adapter interface)
+│       ├── sarvam/           agent, capture, advice, nudges, client
+│       ├── hooks/            the 14 hooks (react as a peer dependency)
+│       └── plan.ts budgets.ts recurring.ts flows.ts csv.ts parse.ts format.ts merchants.ts tags.ts links.ts
+├── web/                      Next.js app — screens, SCSS, demo store, next.config
+├── mobile/                   Expo app — screens, theme.ts, AsyncStorage adapter
+└── api/                      FastAPI — unchanged
 ```
 
-Storage is an adapter interface — `getItem`, `setItem`, `removeItem`, `subscribe` — implemented
-with `localStorage` on web and AsyncStorage on mobile. That one interface is what makes the hooks
-portable.
+| Piece | Before | After |
+| --- | --- | --- |
+| `api/` FastAPI service | — | unchanged |
+| `lib/sarvam`, `plan`, `budgets`, `recurring`, `csv`, `format`, `merchants`, `flows`, `tags`, `links`, `api/types.ts` | `web/src/lib` | `packages/core/src` — one copy, both apps import it |
+| 13 of 14 hooks | `web/src/hooks` | `packages/core/src/hooks`; `useHotkeys` stays in web |
+| `useSarvamKey`, `useChatModel`, `useAgent` | `localStorage`, `window` events | core hooks over a storage adapter |
+| `lib/api/client.ts` | hard-coded `localStorage` + redirect | core transport with an injected storage adapter |
+| 49 components + 28 SCSS modules | `web/src/components` | rewritten as RN views + StyleSheet in `mobile/src` |
+| `MicButton`, `SpeakButton` | `MediaRecorder` / `Audio` | `expo-audio` in mobile; web versions stay |
+| `lib/api/demo.ts` | `web/src/lib` | stays in web only; mobile always talks to FastAPI |
 
-**Open decision:** extract `packages/core` as a workspace package (recommended — one source of
-truth) or copy `web/src/lib` into `mobile/src/lib` for speed. The plan below assumes extraction.
+## How the workspace is wired
+
+- Root `package.json` with `workspaces: ["packages/*", "web", "mobile"]`; `web/package-lock.json`
+  is replaced by one root lockfile.
+- `@gullak/core` is consumed as TypeScript source: its `exports` point at `src/`, and Next uses
+  `transpilePackages: ["@gullak/core"]`; there is no separate build step for the core.
+- Imports change once, by codemod over `web/src`: `@/lib/plan` → `@gullak/core/plan`. The web
+  app's own `@/` alias keeps pointing at `web/src` for its components.
+- Storage is one `StorageAdapter` interface (`getItem`, `setItem`, `removeItem`, `subscribe`):
+  web registers a `localStorage` adapter, mobile registers AsyncStorage. Nothing in the core
+  touches `window`.
+- The API client becomes a factory: web passes its http-or-demo choice, mobile always http.
+- Metro must resolve the workspace symlink: set `watchFolders` and `nodeModulesPaths` in
+  `mobile/metro.config.js`.
+
+## Build and CI after the merge
+
+- CI: root `npm ci`; jobs for core (typecheck + tests), web (typecheck, demo probe, Sarvam probe,
+  build), mobile (typecheck, `expo export` smoke) and api (pytest).
+- Pages workflow: install at the root, build `web`; the published output is identical.
+- Makefile: `make setup` installs at the root; add `make core`, `make mobile`, `make test-core`;
+  existing targets keep working.
+
+## Landing it without breaking main
+
+Phase 0 is the only risky merge: it moves code with no behaviour change. It lands alone and main
+is proven by `make check` and a Pages deploy before any mobile work merges. Each later phase lands
+on its own PR; main keeps shipping the web app throughout, and the mobile app is never part of the
+Pages export.
 
 ## Phases
 
@@ -58,7 +82,7 @@ Estimates are supervised-agent days for one developer (7 in total; 31 manual).
 
 | Phase | Issue | Work | Days | Done when |
 | --- | --- | --- | --- | --- |
-| 0 | #1 | Extract `packages/core`, storage adapter, Expo scaffold, theme, Settings with SecureStore | 1 | `make check` still green; app boots; a live API call returns the dashboard |
+| 0 | #1 | npm workspace root, move shared code to `packages/core`, storage adapter, update web imports; Expo scaffold, theme, Settings with SecureStore | 1 | `make check` green and Pages build unchanged; app boots; a live API call returns the dashboard |
 | 1 | #2 | Assistant screen: chat, cards as tables, Confirm/Undo, model picker | 1 | "Where did my money go this month?" draws a table; an add waits for Confirm |
 | 2 | #3 | Ledger, Review, Dashboard, Budgets, Goals, Accounts, Income, Savings | 2 | same numbers as web for the same data; budgets match to the paisa |
 | 3 | #4 | Voice in and out with `expo-audio` | 1 | spoken code-mix adds 2 review entries; a nudge plays aloud |
@@ -68,13 +92,17 @@ Estimates are supervised-agent days for one developer (7 in total; 31 manual).
 ## Checks
 
 - Every phase: `tsc --noEmit`, the core's unit tests, and a device run of the phase's "done when".
-- Phase 0 also runs `make check` to prove the web app did not regress.
+- Phase 0 also runs `make check` and the Pages build to prove the web app did not regress.
 - Phase 5 runs the manual script on both platforms.
 
 ## Risks
 
-- `expo-audio` may need a development build (EAS) instead of Expo Go; budget for that in Phase 3.
-- The Sarvam key lives in SecureStore on device; it is sent only to `api.sarvam.ai`.
+- The workspace migration rewrites every `@/lib` import in `web/src`; the codemod is verified by
+  typecheck, the demo and Sarvam probes, and the static build.
+- Next 15 needs `transpilePackages` for a TypeScript workspace package or the build fails.
+- Metro and hoisted `node_modules` can break module resolution; the metro config above fixes it.
+- `expo-audio` may need a development build (EAS) instead of Expo Go.
+- The Sarvam key lives in SecureStore on device and is sent only to `api.sarvam.ai`.
 - A phone on the LAN needs the API host in the base URL, and that origin in `WEB_ORIGIN`.
 - iOS builds need macOS or EAS.
 - The agent can typecheck and test; only a real device settles mic permissions, audio, keyboard
