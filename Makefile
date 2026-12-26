@@ -50,8 +50,9 @@ test: test-api test-web ## Run every test
 test-api: ## API tests (tenant isolation, ledger maths, removal)
 	cd api && .venv/bin/pytest -q tests
 
-test-web: typecheck ## Web typecheck + demo-store probe
+test-web: typecheck ## Web typecheck + demo-store and Sarvam probes
 	cd web && npm run -s check:demo
+	cd web && npm run -s check:sarvam
 	@rm -rf web/.probe
 
 typecheck: ## TypeScript, no emit

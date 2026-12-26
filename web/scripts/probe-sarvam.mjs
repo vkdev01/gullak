@@ -1,0 +1,101 @@
+/**
+ * Exercises the Sarvam logic against the real demo store with a stubbed network,
+ * so the tool loop and the handling of model output are checked without a key.
+ *
+ * Run with: npm run check:sarvam
+ */
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const store = new Map();
+globalThis.window = {
+  localStorage: {
+    getItem: (k) => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k),
+  },
+};
+
+const { demo } = require("../.probe/api/demo.js");
+const { askGullak } = require("../.probe/sarvam/ask.js");
+const { parseSpoken, suggestCategories } = require("../.probe/sarvam/capture.js");
+const { buildNudges } = require("../.probe/sarvam/nudges.js");
+const { translate } = require("../.probe/sarvam/client.js");
+
+const sent = [];
+let replies = [];
+globalThis.fetch = async (url, init) => {
+  sent.push({ url, body: JSON.parse(init.body) });
+  const next = replies.shift();
+  return { ok: next.status === undefined, status: next.status ?? 200, json: async () => next };
+};
+const says = (content, tool_calls) => ({ choices: [{ message: { content, tool_calls } }] });
+const calls = (name, args = {}) => [{ id: name, type: "function", function: { name, arguments: JSON.stringify(args) } }];
+
+demo.seedDemo();
+const reader = {
+  dashboard: async () => demo.dashboard(),
+  household: async () => demo.household(),
+  budgetStatus: async () => demo.budgetStatus(),
+  categories: async () => demo.categories(),
+  group: async (by, start, end) => demo.group(by, start, end),
+};
+
+replies = [
+  says(null, calls("get_spending", { group_by: "merchant", period: "last_period" })),
+  says("Swiggy."),
+];
+const answer = await askGullak("k", "where did it go?", reader);
+assert.equal(answer.text, "Swiggy.");
+assert.deepEqual(answer.lookups, ["get_spending"]);
+const toolResult = JSON.parse(sent[1].body.messages.at(-1).content);
+assert.ok(toolResult.total > 0 && toolResult.to < demo.dashboard().period_start);
+
+const categories = demo.categories().filter((c) => c.parent_id);
+const dining = categories.find((c) => c.name === "Dining").id;
+replies = [
+  says(
+    JSON.stringify({
+      transactions: [
+        { amount: 380, direction: "debit", merchant: "Swiggy", words: "swiggy 380", date: "2026-01-02", category: "dining", confidence: 2 },
+        { amount: 90, direction: "sideways", merchant: "Auto", date: "2999-01-01", category: "Nope", confidence: 0.4 },
+        { amount: -5, direction: "debit", merchant: "Bad", date: "", category: "", confidence: 1 },
+      ],
+    }),
+  ),
+];
+const entries = await parseSpoken("k", "swiggy 380 auto 90", "2026-01-03", categories);
+assert.deepEqual(entries, [
+  { amount: 38000, direction: "debit", merchant: "Swiggy", note: "swiggy 380", date: "2026-01-02", categoryId: dining, confidence: 1 },
+  { amount: 9000, direction: "debit", merchant: "Auto", note: "", date: "2026-01-03", categoryId: null, confidence: 0.4 },
+]);
+
+replies = [says('{"transactions":[{"amount":2500,"direction":"credit","merchant":"","category":"Salary (income)"}]}')];
+const [salary] = await parseSpoken("k", "2500 salary", "2026-01-03", categories);
+assert.equal(salary.merchant, "Salary");
+assert.equal(salary.categoryId, categories.find((c) => c.name === "Salary").id);
+
+replies = [says("not json")];
+await assert.rejects(parseSpoken("k", "x", "2026-01-03", categories), /could not be read/);
+
+replies = [says('{"rows":[{"row":0,"category":"Dining","confidence":0.9},{"row":9,"category":"Dining","confidence":1}]}')];
+assert.deepEqual(
+  await suggestCategories("k", [{ id: "a", merchant: "Chai Point", note: "", direction: "debit" }], categories),
+  { a: { categoryId: dining, confidence: 0.9 } },
+);
+
+const account = demo.accounts()[0].id;
+const proposed = demo.createTransaction({ account_id: account, amount: 100, merchant: "Kirana", needs_review: true });
+assert.ok(demo.review().some((r) => r.id === proposed.id));
+
+assert.ok(buildNudges(demo.dashboard(), demo.group("merchant")).length > 0);
+
+const before = sent.length;
+assert.equal(await translate("k", "hello", "en-IN"), "hello");
+assert.equal(sent.length, before);
+
+replies = [{ status: 403 }];
+await assert.rejects(translate("k", "hello", "hi-IN"), /rejected the API key/);
+
+console.log("sarvam probe: ok");

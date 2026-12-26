@@ -29,6 +29,10 @@ jobs:
         working-directory: web
         run: npm run check:demo
 
+      - name: Sarvam logic test (stubbed network)
+        working-directory: web
+        run: npm run check:sarvam
+
       - name: Build (static export)
         working-directory: web
         env:

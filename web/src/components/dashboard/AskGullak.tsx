@@ -1,60 +1,108 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { api, type Dashboard } from "@/lib/api";
-import { askGullak, KEY_STORAGE } from "@/lib/sarvam";
+import { useState, type FormEvent } from "react";
+import MicButton from "@/components/sarvam/MicButton";
+import SarvamKey from "@/components/sarvam/SarvamKey";
+import SpeakButton from "@/components/sarvam/SpeakButton";
+import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import { useSarvamKey } from "@/hooks/useSarvamKey";
+import { api } from "@/lib/api";
+import { askGullak, type Answer } from "@/lib/sarvam/ask";
+import { transcribe } from "@/lib/sarvam/client";
 
-const field = { flex: 1, minWidth: 0, padding: "10px 12px", borderRadius: 8, border: "1px solid #8886", background: "transparent", color: "inherit", font: "inherit" };
+const EXAMPLES = ["Is mahine kitna bacha?", "Food pe kitna gaya, pichhle mahine se zyada?", "என் இலக்கு எவ்வளவு முடிந்தது?"];
 
-export default function AskGullak({ data }: { data: Dashboard }) {
-  const [key, setKey] = useState("");
+const LOOKUP_LABEL: Record<string, string> = {
+  get_overview: "period overview",
+  get_spending: "spending totals",
+  get_goals_and_bills: "goals and bills",
+  get_budgets: "budgets",
+};
+
+export default function AskGullak() {
+  const { apiKey } = useSarvamKey();
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => setKey(localStorage.getItem(KEY_STORAGE) ?? ""), []);
-
-  async function ask(e: FormEvent) {
-    e.preventDefault();
-    if (!key.trim() || !question.trim()) return;
+  async function run(source: () => Promise<string>) {
     setBusy(true);
-    setAnswer("");
+    setError("");
+    setAnswer(null);
     try {
-      localStorage.setItem(KEY_STORAGE, key.trim());
-      const [categories, merchants] = await Promise.all([
-        api.group("category", data.period_start, data.period_end),
-        api.group("merchant", data.period_start, data.period_end),
-      ]);
-      setAnswer(await askGullak(key.trim(), question.trim(), data, categories, merchants));
-    } catch (err) {
-      setAnswer(err instanceof Error ? err.message : String(err));
+      const asked = await source();
+      setQuestion(asked);
+      setAnswer(await askGullak(apiKey, asked, api));
+    } catch (e) {
+      setError((e as Error).message);
     } finally {
       setBusy(false);
     }
   }
 
+  function ask(e: FormEvent) {
+    e.preventDefault();
+    if (question.trim()) void run(async () => question.trim());
+  }
+
   return (
-    <Card>
-      <h2 style={{ fontSize: 18, marginBottom: 4 }}>Ask Gullak</h2>
-      <p className="muted small" style={{ marginBottom: 12 }}>
-        Ask about your money in any language. Answered by Sarvam 105B from this period&apos;s ledger.
+    <section className={s.panel}>
+      <h2 className={s.title}>Ask Gullak</h2>
+      <p className={s.hint}>
+        Ask in any language. Sarvam 105B reads your ledger through Gullak&apos;s own functions, so the figures are
+        computed, not guessed. Your question and the figures it looks up are sent to Sarvam.
       </p>
-      <form onSubmit={ask} style={{ display: "grid", gap: 8 }}>
-        <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Your Sarvam API key (stays in this browser)" aria-label="Sarvam API key" autoComplete="off" style={field} />
-        <div style={{ display: "flex", gap: 8 }}>
-          <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Is mahine sabse zyada kharcha kahan hua?" aria-label="Your question" style={field} />
-          <Button size="sm" type="submit" disabled={busy}>
-            {busy ? "Thinking…" : "Ask"}
-          </Button>
-        </div>
-      </form>
-      {answer && (
-        <p role="status" style={{ marginTop: 14, whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
-          {answer}
-        </p>
+      <SarvamKey />
+      {apiKey && (
+        <>
+          <form className={s.row} onSubmit={ask}>
+            <input
+              className={s.field}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="Is mahine sabse zyada kharcha kahan hua?"
+              aria-label="Your question"
+            />
+            <MicButton
+              disabled={busy}
+              onError={setError}
+              onClip={(audio) => void run(() => transcribe(apiKey, audio, "transcribe"))}
+            />
+            <Button size="sm" type="submit" disabled={busy || !question.trim()}>
+              {busy ? "Thinking…" : "Ask"}
+            </Button>
+          </form>
+          <div className={s.chips}>
+            {EXAMPLES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                className={s.chip}
+                disabled={busy}
+                onClick={() => void run(async () => example)}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </>
       )}
-    </Card>
+      <div aria-live="polite">
+        {error && <p className={s.error}>{error}</p>}
+        {answer && (
+          <>
+            <p className={s.answer}>{answer.text}</p>
+            <div className={s.meta}>
+              <SpeakButton key={answer.text} apiKey={apiKey} text={answer.text} />
+              {answer.lookups.length > 0 && (
+                <span>Read from your ledger: {[...new Set(answer.lookups)].map((n) => LOOKUP_LABEL[n] ?? n).join(", ")}</span>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

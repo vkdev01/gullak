@@ -14,14 +14,26 @@ the web app and API described below. It did not use any AI model.
 
 **Built during the hackathon, with Sarvam:**
 
-- **Ask Gullak** — ask about your money in your own language. Gullak computes the figures from your
-  ledger and Sarvam 105B (`sarvam-105b-conversations`) explains them in the language you asked.
-  [Recording](docs/demo/ask-gullak.mp4) · [code](web/src/lib/sarvam.ts)
+| Feature | What happens | Sarvam | Code |
+| --- | --- | --- | --- |
+| **Ask Gullak** | Ask in any language, typed or spoken. The model calls read-only functions over your ledger, so the figures are computed, not guessed. Listen to the reply. | Sarvam 105B (function calling), Saaras v4, Bulbul v3, Language ID | [ask.ts](web/src/lib/sarvam/ask.ts) |
+| **Say it to add it** | “Aaj Swiggy pe 380 aur auto ko 90” becomes separate entries waiting in Review. | Saaras v4 (code-mix), Sarvam 105B (structured output) | [capture.ts](web/src/lib/sarvam/capture.ts) |
+| **Categorise unknown merchants** | Your rules and the merchant list go first. For the rest Sarvam suggests a category with its confidence, and you confirm. | Sarvam 105B | [capture.ts](web/src/lib/sarvam/capture.ts) |
+| **Nudges in 11 languages** | Short savings nudges built from your own numbers, translated and read aloud. | Mayura v1, Bulbul v3 | [nudges.ts](web/src/lib/sarvam/nudges.ts) |
 
-**Try it:** open the live demo, go to **Ledger → Load demo data**, return to the **Dashboard**, paste
-your [Sarvam API key](https://indus.sarvam.ai/key-management) into *Ask Gullak* and ask a question.
-The key stays in your browser and is sent only to `api.sarvam.ai`, along with your question and a
-summary of the current period.
+The agent only proposes. Nothing it adds or categorises is final until you confirm it in Review.
+
+[Recording of the first version of Ask Gullak](docs/demo/ask-gullak.mp4)
+
+### Try it
+
+1. Open the [live demo](https://vkdev01.github.io/gullak/), go to **Ledger** and load demo data.
+2. Paste your [Sarvam API key](https://indus.sarvam.ai/key-management) into any Sarvam panel.
+3. On **Ledger**, type or speak `Aaj Swiggy pe 380 aur Raju kirana ko 90`, then open **Review**.
+4. On **Dashboard**, ask `Is mahine kitna bacha?` and switch the nudges to your language.
+
+The key stays in your browser and there is no Gullak server in the demo. What you say or type, the figures
+Ask Gullak looks up, the merchant rows you ask it to categorise and the nudge text go to `api.sarvam.ai`.
 
 ## Layout
 
@@ -154,5 +166,5 @@ Push to `main` → `pages.yml` builds `web/` as a static export with the base pa
 
 ## Deliberately not yet
 
-PDF statements, SMS parsing, splits, attachments, chat, model-written narration and proactive
-notifications. Those arrive in MVP 3 through MVP 5; the roadmap lives in the planning documents.
+PDF statements, SMS parsing, splits, attachments and proactive notifications. Those arrive in MVP 3
+through MVP 5; the roadmap lives in the planning documents.
