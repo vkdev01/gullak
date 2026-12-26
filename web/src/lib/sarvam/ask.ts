@@ -1,4 +1,4 @@
-import type { BudgetStatus, Dashboard, GroupRow, Household } from "../api/types";
+import type { BudgetStatus, Category, Dashboard, GroupRow, Household } from "../api/types";
 import { previousPeriod, toISO } from "../plan";
 import { chat, type ChatMessage, type ToolCall } from "./client";
 
@@ -7,6 +7,7 @@ export type LedgerReader = {
   dashboard: () => Promise<Dashboard>;
   household: () => Promise<Household>;
   budgetStatus: () => Promise<BudgetStatus[]>;
+  categories: () => Promise<Category[]>;
   group: (by: "category" | "merchant", start?: string, end?: string) => Promise<GroupRow[]>;
 };
 
@@ -23,7 +24,7 @@ const TOOLS = [
   tool("get_overview", "Income, spending, money saved, money invested and free-to-spend for the current period."),
   tool(
     "get_spending",
-    "Spending totals grouped by category or merchant.",
+    "Spending totals grouped by category or merchant. By category it also returns group_totals, such as all of Food.",
     {
       group_by: { type: "string", enum: ["category", "merchant"] },
       period: { type: "string", enum: ["this_period", "last_period", "last_90_days"] },
@@ -33,6 +34,18 @@ const TOOLS = [
   tool("get_goals_and_bills", "Savings goals with progress, and bills due soon."),
   tool("get_budgets", "Each budget: allocated, spent, remaining, pace and daily allowance."),
 ];
+
+/** Parent totals are worked out here so the model never has to add figures up. */
+function groupTotals(rows: GroupRow[], categories: Category[]) {
+  const totals = new Map<string, number>();
+  for (const row of rows) {
+    const category = categories.find((c) => c.id === row.key);
+    const parent = categories.find((c) => c.id === category?.parent_id) ?? category;
+    const name = parent?.name ?? row.label;
+    totals.set(name, (totals.get(name) ?? 0) + row.total);
+  }
+  return [...totals].map(([name, total]) => ({ name, rupees: rupees(total) }));
+}
 
 async function range(ledger: LedgerReader, period: string): Promise<[string, string]> {
   const now = await ledger.dashboard();
@@ -77,6 +90,7 @@ export async function runTool(ledger: LedgerReader, call: ToolCall): Promise<unk
         from: start,
         to: end,
         total: rupees(rows.reduce((sum, r) => sum + r.total, 0)),
+        ...(by === "category" ? { group_totals: groupTotals(rows, await ledger.categories()) } : {}),
         top: rows.slice(0, 12).map((r) => ({ name: r.label, rupees: rupees(r.total), times: r.count })),
       };
     }
@@ -115,8 +129,10 @@ export async function askGullak(apiKey: string, question: string, ledger: Ledger
       content:
         "You are Gullak, a friendly money assistant in India. Today is " +
         `${toISO(new Date())}. Call the functions to read the user's ledger and use only the figures they return; ` +
-        "amounts are in rupees. If the ledger does not have the answer, say so. Reply in the same language and " +
-        "script as the question, in at most 3 short sentences, plain text without markdown.",
+        "amounts are in rupees. Quote figures exactly as returned and never add or estimate them yourself. " +
+        "If the ledger does not have the answer, say so. Reply in at most 3 short sentences, " +
+        "plain text without markdown, in the language and script of the user's question: an English question gets " +
+        "an English reply, Hindi typed in English letters gets the same, Tamil script gets Tamil.",
     },
     { role: "user", content: question },
   ];

@@ -38,6 +38,7 @@ const reader = {
   dashboard: async () => demo.dashboard(),
   household: async () => demo.household(),
   budgetStatus: async () => demo.budgetStatus(),
+  categories: async () => demo.categories(),
   group: async (by, start, end) => demo.group(by, start, end),
 };
 
@@ -69,6 +70,11 @@ assert.deepEqual(entries, [
   { amount: 38000, direction: "debit", merchant: "Swiggy", note: "swiggy 380", date: "2026-01-02", categoryId: dining, confidence: 1 },
   { amount: 9000, direction: "debit", merchant: "Auto", note: "", date: "2026-01-03", categoryId: null, confidence: 0.4 },
 ]);
+
+replies = [says('{"transactions":[{"amount":2500,"direction":"credit","merchant":"","category":"Salary (income)"}]}')];
+const [salary] = await parseSpoken("k", "2500 salary", "2026-01-03", categories);
+assert.equal(salary.merchant, "Salary");
+assert.equal(salary.categoryId, categories.find((c) => c.name === "Salary").id);
 
 replies = [says("not json")];
 await assert.rejects(parseSpoken("k", "x", "2026-01-03", categories), /could not be read/);

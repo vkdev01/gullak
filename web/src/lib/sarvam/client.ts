@@ -105,7 +105,7 @@ export async function translate(apiKey: string, input: string, target: string): 
     source_language_code: "en-IN",
     target_language_code: target,
     model: "mayura:v1",
-    mode: "modern-colloquial",
+    mode: "classic-colloquial",
   });
   return json.translated_text;
 }
