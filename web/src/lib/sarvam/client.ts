@@ -18,6 +18,18 @@ export const LANGUAGES = [
 
 export class SarvamError extends Error {}
 
+export const CHAT_MODELS = [
+  { id: "sarvam-105b-conversations", name: "Fast", hint: "Sarvam 105B Conversations, quick replies" },
+  { id: "sarvam-105b", name: "Deep", hint: "Sarvam 105B with reasoning, slower and more thorough" },
+];
+export const MODEL_STORAGE = "gullak.chat_model";
+
+/** Reasoning tokens count against max_tokens, so the thinking model gets a bigger budget. */
+export const modelOptions = (model: string) =>
+  model === "sarvam-105b"
+    ? { model, reasoning_effort: "low", max_tokens: 6000 }
+    : { model: CHAT_MODELS[0].id, max_tokens: 2000 };
+
 export type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
 export type ChatMessage = {
   role: "system" | "user" | "assistant" | "tool";
@@ -29,7 +41,7 @@ export type ChatMessage = {
 async function post<T>(apiKey: string, path: string, body: object | FormData): Promise<T> {
   const form = body instanceof FormData;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60_000);
+  const timer = setTimeout(() => controller.abort(), 120_000);
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {

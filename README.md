@@ -20,12 +20,15 @@ the web app and API described below. It did not use any AI model.
 | Feature | What happens | Sarvam | Code |
 | --- | --- | --- | --- |
 | **Agent** | Ask, add, recategorise, delete, set budgets and goals, in any language, typed or spoken. Reads run at once and are drawn as tables from the ledger. Every change waits for **Confirm**, and additions and imports can be undone. | Sarvam 105B (function calling), Saaras v4, Bulbul v3, Language ID | [agent.ts](web/src/lib/sarvam/agent.ts) |
+| **Money coach** | “What is wrong and what should I do?” returns a health check and a monthly plan, including emergency fund and investing. Findings and amounts are computed in code; the model explains them and can act on them. | Sarvam 105B | [advice.ts](web/src/lib/sarvam/advice.ts) |
 | **Statement import in chat** | Attach a CSV, see what will be added and skipped, then confirm. No model involved. | — | [useAgent.ts](web/src/hooks/useAgent.ts) |
 | **Say it to add it** | On the Ledger, “Aaj Swiggy pe 380 aur auto ko 90” becomes separate entries waiting in Review. | Saaras v4 (code-mix), Sarvam 105B (structured output) | [capture.ts](web/src/lib/sarvam/capture.ts) |
 | **Categorise unknown merchants** | Your rules and the merchant list go first. For the rest Sarvam suggests a category with its confidence, and you confirm. | Sarvam 105B | [capture.ts](web/src/lib/sarvam/capture.ts) |
 | **Nudges in 11 languages** | Short savings nudges built from your own numbers, translated and read aloud. | Mayura v1, Bulbul v3 | [nudges.ts](web/src/lib/sarvam/nudges.ts) |
 
-The agent only proposes. Nothing it adds, changes or deletes happens until you confirm it.
+The agent only proposes. Nothing it adds, changes or deletes happens until you confirm it. Pick the chat
+model next to the message box: **Fast** (Sarvam 105B Conversations) or **Deep** (Sarvam 105B with reasoning).
+The advice is general guidance, not regulated financial advice.
 
 [Recording of the first version of Ask Gullak](docs/demo/ask-gullak.mp4)
 

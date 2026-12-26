@@ -5,9 +5,10 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { MODE_STORAGE, type Mode } from "@/components/layout/ModeSwitch";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import { useChatModel } from "@/hooks/useChatModel";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
 import { isDemoMode, resetDemoData } from "@/lib/api";
-import { identify } from "@/lib/sarvam/client";
+import { CHAT_MODELS, identify } from "@/lib/sarvam/client";
 import s from "./settings.module.scss";
 
 const OPEN = "gullak:settings";
@@ -17,6 +18,7 @@ export const openSettings = () => window.dispatchEvent(new Event(OPEN));
 
 export default function SettingsDialog() {
   const { apiKey, saveKey } = useSarvamKey();
+  const { model, saveModel } = useChatModel();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [mode, setMode] = useState<Mode>("agent");
@@ -113,6 +115,20 @@ export default function SettingsDialog() {
               <a href="https://indus.sarvam.ai/key-management" target="_blank" rel="noreferrer">
                 Get a key
               </a>
+            </div>
+          </section>
+
+          <section className={s.section}>
+            <h3>
+              <Icon name="chart" size={16} /> Chat model
+            </h3>
+            <div className={s.choice} role="radiogroup" aria-label="Chat model">
+              {CHAT_MODELS.map((m) => (
+                <button key={m.id} type="button" role="radio" aria-checked={model === m.id} onClick={() => saveModel(m.id)}>
+                  <b>{m.name}</b>
+                  <small>{m.hint}</small>
+                </button>
+              ))}
             </div>
           </section>
 

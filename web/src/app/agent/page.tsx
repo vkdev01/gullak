@@ -11,10 +11,11 @@ import { openSettings } from "@/components/settings/SettingsDialog";
 import Button from "@/components/ui/Button";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import { useAgent, ASK_STORAGE } from "@/hooks/useAgent";
+import { useChatModel } from "@/hooks/useChatModel";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
 import { api, type Account, type Dashboard, type GroupRow } from "@/lib/api";
 import { money } from "@/lib/format";
-import { transcribe } from "@/lib/sarvam/client";
+import { CHAT_MODELS, transcribe } from "@/lib/sarvam/client";
 
 const SUGGESTIONS: { icon: IconName; title: string; text: string }[] = [
   { icon: "wallet", title: "How am I doing?", text: "Is mahine kitna bacha?" },
@@ -22,11 +23,12 @@ const SUGGESTIONS: { icon: IconName; title: string; text: string }[] = [
   { icon: "plus", title: "Add by talking", text: "Aaj Swiggy pe 380 aur auto ko 90" },
   { icon: "budget", title: "Set a budget", text: "Food ke liye 8000 ka budget banao" },
   { icon: "goal", title: "Save for something", text: "Start a Goa trip goal of 50000" },
-  { icon: "search", title: "Find entries", text: "Show my last 5 Swiggy entries" },
+  { icon: "search", title: "Get advice", text: "Review my money: what is wrong and what should I do?" },
 ];
 
 export default function AgentPage() {
   const { apiKey } = useSarvamKey();
+  const { model, saveModel } = useChatModel();
   const chat = useAgent(apiKey);
   const [text, setText] = useState("");
   const [overview, setOverview] = useState<Dashboard | null>(null);
@@ -248,6 +250,19 @@ export default function AgentPage() {
               >
                 <Icon name="clip" />
               </button>
+              <select
+                className={s.modelPick}
+                value={model}
+                onChange={(e) => saveModel(e.target.value)}
+                aria-label="Chat model"
+                title={CHAT_MODELS.find((m) => m.id === model)?.hint}
+              >
+                {CHAT_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
               <input
                 className={s.field}
                 value={text}

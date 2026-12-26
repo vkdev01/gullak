@@ -1,5 +1,6 @@
 "use client";
 
+import RichText, { plainText } from "@/components/agent/RichText";
 import SpeakButton from "@/components/sarvam/SpeakButton";
 import Button from "@/components/ui/Button";
 import type { Message } from "@/hooks/useAgent";
@@ -53,7 +54,7 @@ export default function AgentReply({ message, apiKey, busy, onConfirm, onCancel,
       {cards.map((card, i) => (
         <LedgerCard key={i} card={card} />
       ))}
-      {text && <p className={s.text}>{text}</p>}
+      {text && <RichText text={text} />}
 
       {actions.length > 0 && (
         <div className={`${s.action} ${danger ? s.danger : ""}`} role="group" aria-label="Proposed change">
@@ -95,7 +96,7 @@ export default function AgentReply({ message, apiKey, busy, onConfirm, onCancel,
         </div>
       )}
 
-      {text && apiKey && <SpeakButton key={text} apiKey={apiKey} text={text} />}
+      {text && apiKey && <SpeakButton key={text} apiKey={apiKey} text={plainText(text)} />}
     </div>
   );
 }

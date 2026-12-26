@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
 import { createAgent, type Action, type Agent, type Card, type Outcome, type Turn } from "@/lib/sarvam/agent";
+import { MODEL_STORAGE } from "@/lib/sarvam/client";
 
 /** Where the dashboard leaves a question for the assistant to pick up. */
 export const ASK_STORAGE = "gullak.ask";
@@ -41,7 +42,8 @@ export function useAgent(apiKey: string) {
 
   const agent = () => {
     if (!session.agent || session.key !== apiKey) {
-      session.agent = createAgent(apiKey, api);
+      // read per turn, so a change applies without losing the conversation
+      session.agent = createAgent(apiKey, api, () => localStorage.getItem(MODEL_STORAGE) ?? "");
       session.key = apiKey;
     }
     return session.agent;

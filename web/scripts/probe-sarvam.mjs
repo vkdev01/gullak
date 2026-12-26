@@ -94,6 +94,15 @@ assert.equal(demo.budgets()[0].amount, 800000);
 replies = [says(null, calls("create_goal", { name: "Goa", target: -1 })), says("How much?")];
 assert.equal((await agent.send("goa goal")).actions.length, 0);
 
+// advice is computed in code, and the plan never exceeds the surplus
+replies = [says(null, calls("get_health_check")), says("Here is your plan.")];
+const review = await agent.send("review my money");
+assert.equal(review.cards.length, 2);
+const health = JSON.parse(sent.at(-1).body.messages.at(-1).content);
+assert.ok(health.findings.length > 0);
+assert.ok(health.suggested_plan.reduce((sum, s) => sum + s.rupees, 0) <= health.surplus + 1);
+assert.ok(sent.at(-1).body.messages[0].content.includes("net_worth"));
+
 const categories = demo.categories().filter((c) => c.parent_id);
 const dining = categories.find((c) => c.name === "Dining").id;
 replies = [
