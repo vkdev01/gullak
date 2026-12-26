@@ -17,6 +17,7 @@ import PeriodNav from "@/components/ledger/PeriodNav";
 import ShortcutsHelp from "@/components/ledger/ShortcutsHelp";
 import TransactionDrawer from "@/components/ledger/TransactionDrawer";
 import QuickAddBar from "@/components/ledger/QuickAddBar";
+import SmartAdd from "@/components/ledger/SmartAdd";
 import Button from "@/components/ui/Button";
 import CategoryPicker from "@/components/ui/CategoryPicker";
 import Toast, { type ToastState } from "@/components/ui/Toast";
@@ -263,6 +264,16 @@ function LedgerPage() {
         onAdd={({ accountId, amount, direction, merchant, date, note, tags }) =>
           handleAdd({ accountId, amount, direction, merchant, date, note, tags })
         }
+      />
+
+      <SmartAdd
+        accounts={accounts}
+        categories={categories}
+        preferredAccountId={ledger.filters.accountId}
+        onAdded={(rows) => {
+          ledger.reveal(rows[0].occurred_at);
+          void ledger.reload();
+        }}
       />
 
       <LedgerToolbar

@@ -96,6 +96,8 @@ class TransactionIn(BaseModel):
     category_id: str | None = None
     note: str = Field(default="", max_length=2000)
     tags: list[str] = []
+    needs_review: bool = False
+    confidence: float = Field(default=1.0, ge=0, le=1)
 
 
 class TransactionPatch(BaseModel):

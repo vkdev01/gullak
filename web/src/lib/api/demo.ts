@@ -52,11 +52,11 @@ type DB = {
 };
 
 const uid = () => "id-" + Math.random().toString(36).slice(2, 10);
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => toISO(new Date());
 const addDays = (iso: string, n: number) => {
   const d = new Date(iso + "T00:00:00");
   d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
+  return toISO(d);
 };
 
 const DEFAULT_CATS: Record<string, string[]> = {
@@ -554,6 +554,8 @@ export const demo = {
       note: String(body.note ?? "").trim(),
       tags: normaliseTags((body.tags as string[] | undefined) ?? []),
       source: "manual",
+      needs_review: Boolean(body.needs_review),
+      confidence: typeof body.confidence === "number" ? body.confidence : 1,
     };
     d.transactions.push(t);
     persist();

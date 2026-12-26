@@ -18,7 +18,7 @@
 .list { display: flex; flex-direction: column; }
 
 .row {
-  display: grid; grid-template-columns: 26px 1fr 120px 110px 96px;
+  display: grid; grid-template-columns: 26px 1fr 130px 100px auto;
   gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid t.$line-soft;
 
   &:last-child { border-bottom: none; }
@@ -43,6 +43,12 @@
 .bulkPicker { width: 260px; }
 
 .amount { text-align: right; @include m.figure; font-size: 13px; }
+
+.actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 210px;
+
+  @include m.mq(md) { grid-column: 2 / -1; }
+}
 
 .suggest {
   font-size: 11px;

@@ -62,3 +62,16 @@ def test_demo_seed_stays_inside_the_household(household):
     assert created > 200
     assert len(c.get("/transactions?limit=500", headers=asha).json()) >= created
     assert c.get("/transactions", headers=bilal).json() == []
+
+
+def test_proposed_entry_waits_in_review_until_confirmed(household):
+    c, asha, account_id = household
+    leaf = next(x for x in c.get("/categories", headers=asha).json() if x["parent_id"])
+    body = {"account_id": account_id, "amount": 9_000, "occurred_at": date.today().isoformat(), "merchant": "Kirana"}
+
+    tx = c.post("/transactions", headers=asha, json={**body, "needs_review": True, "confidence": 0.4}).json()
+    assert [r["id"] for r in c.get("/transactions/review", headers=asha).json()] == [tx["id"]]
+
+    c.post("/transactions/bulk", headers=asha, json={"ids": [tx["id"]], "category_id": leaf["id"]})
+    assert c.get("/transactions/review", headers=asha).json() == []
+    assert c.post("/transactions", headers=asha, json={**body, "confidence": 2}).status_code == 422
