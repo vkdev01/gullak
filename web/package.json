@@ -9,7 +9,8 @@
     "start": "npx serve out",
     "lint": "next lint",
     "typecheck": "tsc --noEmit -p .",
-    "check:demo": "tsc src/lib/api/demo.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-demo-store.mjs"
+    "check:demo": "tsc src/lib/api/demo.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-demo-store.mjs",
+    "check:sarvam": "tsc src/lib/api/demo.ts src/lib/sarvam/*.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-sarvam.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
