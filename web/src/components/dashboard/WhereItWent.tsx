@@ -26,6 +26,14 @@ export default function WhereItWent({ data }: { data: Dashboard }) {
   const max = top[0]?.total ?? 1;
   const period = spendLink(data.period_start, data.period_end);
 
+  // one slice per listed category, then the remainder
+  let angle = 0;
+  const slices = [...top.map((r) => r.total), restTotal].map((value, i) => {
+    const from = angle;
+    angle += total ? (value / total) * 360 : 0;
+    return `var(--accent-${(i % 8) + 1}) ${from}deg ${angle}deg`;
+  });
+
   return (
     <div className={s.card}>
       <div className={s.head}>
@@ -42,32 +50,40 @@ export default function WhereItWent({ data }: { data: Dashboard }) {
       ) : rows.length === 0 ? (
         <p className={s.empty}>No spending in this period yet.</p>
       ) : (
-        <ol className={s.where}>
-          {top.map((row) => {
-            const uncategorised = row.key === "uncategorised";
-            const href = ledgerHref({ ...period, ...(uncategorised ? { view: "uncategorised" } : { category: row.key }) });
-            return (
-              <li key={row.key}>
-                <Link href={href} title={`${row.count} ${row.count === 1 ? "row" : "rows"} behind ${row.label}`}>
-                  <span className={s.whereLabel}>{row.label}</span>
-                  <span className={s.whereBar} aria-hidden="true">
-                    <i style={{ width: `${(row.total / max) * 100}%` }} className={uncategorised ? s.whereNone : undefined} />
-                  </span>
-                  <span className={s.whereShare}>{total ? Math.round((row.total / total) * 100) : 0}%</span>
-                  <span className={`${s.whereAmount} num`}>{money(row.total)}</span>
-                </Link>
+        <div className={s.whereBody}>
+          <div className={s.donut} style={{ background: `conic-gradient(${slices.join(", ")})` }} aria-hidden="true">
+            <span>
+              <small>Spent</small>
+              <b>{money(total)}</b>
+            </span>
+          </div>
+          <ol className={s.where}>
+            {top.map((row) => {
+              const uncategorised = row.key === "uncategorised";
+              const href = ledgerHref({ ...period, ...(uncategorised ? { view: "uncategorised" } : { category: row.key }) });
+              return (
+                <li key={row.key}>
+                  <Link href={href} title={`${row.count} ${row.count === 1 ? "row" : "rows"} behind ${row.label}`}>
+                    <span className={s.whereLabel}>{row.label}</span>
+                    <span className={s.whereBar} aria-hidden="true">
+                      <i style={{ width: `${(row.total / max) * 100}%` }} />
+                    </span>
+                    <span className={s.whereShare}>{total ? Math.round((row.total / total) * 100) : 0}%</span>
+                    <span className={`${s.whereAmount} num`}>{money(row.total)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+            {rest.length > 0 && (
+              <li className={s.whereRest}>
+                <span>
+                  {rest.length} more {rest.length === 1 ? "category" : "categories"}
+                </span>
+                <span className="num">{money(restTotal)}</span>
               </li>
-            );
-          })}
-          {rest.length > 0 && (
-            <li className={s.whereRest}>
-              <span>
-                {rest.length} more {rest.length === 1 ? "category" : "categories"}
-              </span>
-              <span className="num">{money(restTotal)}</span>
-            </li>
-          )}
-        </ol>
+            )}
+          </ol>
+        </div>
       )}
     </div>
   );

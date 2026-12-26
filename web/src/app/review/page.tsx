@@ -4,7 +4,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { CONFIDENT, unknownRows, useReview } from "@/hooks/useReview";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
 import ReviewQueue from "@/components/review/ReviewQueue";
-import SarvamKey from "@/components/sarvam/SarvamKey";
+import KeyPrompt from "@/components/sarvam/KeyPrompt";
 import sarvam from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
 import s from "./page.module.scss";
@@ -34,7 +34,7 @@ export default function ReviewPage() {
           <p className={sarvam.hint}>
             Sends these merchant names and descriptions to Sarvam 105B. You still confirm every suggestion.
           </p>
-          <SarvamKey />
+          <KeyPrompt />
           {apiKey && (
             <div className={sarvam.row}>
               {unknown > 0 && (

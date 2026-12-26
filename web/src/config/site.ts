@@ -1,3 +1,5 @@
+import type { IconName } from "@/components/ui/Icon";
+
 export const site = {
   name: "Gullak",
   tagline: "A ledger detailed enough for an accountant.",
@@ -5,31 +7,31 @@ export const site = {
   repoUrl: "https://github.com/vkdev01/gullak",
 };
 
-export type NavItem = { href: string; label: string };
+export type NavItem = { href: string; label: string; icon: IconName };
 
 export const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Money",
     items: [
-      { href: "/", label: "Dashboard" },
-      { href: "/ledger/", label: "Ledger" },
-      { href: "/review/", label: "Review" },
-      { href: "/import/", label: "Import" },
+      { href: "/", label: "Dashboard", icon: "dashboard" },
+      { href: "/ledger/", label: "Ledger", icon: "ledger" },
+      { href: "/review/", label: "Review", icon: "review" },
+      { href: "/import/", label: "Import", icon: "import" },
     ],
   },
   {
     label: "Plan",
     items: [
-      { href: "/budgets/", label: "Budgets" },
-      { href: "/goals/", label: "Goals" },
+      { href: "/budgets/", label: "Budgets", icon: "budget" },
+      { href: "/goals/", label: "Goals", icon: "goal" },
     ],
   },
   {
     label: "Wealth",
     items: [
-      { href: "/income/", label: "Income" },
-      { href: "/savings/", label: "Savings & investments" },
-      { href: "/accounts/", label: "Accounts" },
+      { href: "/income/", label: "Income", icon: "income" },
+      { href: "/savings/", label: "Savings & investments", icon: "savings" },
+      { href: "/accounts/", label: "Accounts", icon: "accounts" },
     ],
   },
 ];

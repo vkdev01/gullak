@@ -14,26 +14,32 @@ the web app and API described below. It did not use any AI model.
 
 **Built during the hackathon, with Sarvam:**
 
+**Assistant mode** is the default view: one conversation that runs the whole ledger. Switch to the
+**Dashboard** at the top whenever you want to do things by hand; Gullak remembers your choice.
+
 | Feature | What happens | Sarvam | Code |
 | --- | --- | --- | --- |
-| **Ask Gullak** | Ask in any language, typed or spoken. The model calls read-only functions over your ledger, so the figures are computed, not guessed. Listen to the reply. | Sarvam 105B (function calling), Saaras v4, Bulbul v3, Language ID | [ask.ts](web/src/lib/sarvam/ask.ts) |
-| **Say it to add it** | “Aaj Swiggy pe 380 aur auto ko 90” becomes separate entries waiting in Review. | Saaras v4 (code-mix), Sarvam 105B (structured output) | [capture.ts](web/src/lib/sarvam/capture.ts) |
+| **Agent** | Ask, add, recategorise, delete, set budgets and goals, in any language, typed or spoken. Reads run at once and are drawn as tables from the ledger. Every change waits for **Confirm**, and additions and imports can be undone. | Sarvam 105B (function calling), Saaras v4, Bulbul v3, Language ID | [agent.ts](web/src/lib/sarvam/agent.ts) |
+| **Statement import in chat** | Attach a CSV, see what will be added and skipped, then confirm. No model involved. | — | [useAgent.ts](web/src/hooks/useAgent.ts) |
+| **Say it to add it** | On the Ledger, “Aaj Swiggy pe 380 aur auto ko 90” becomes separate entries waiting in Review. | Saaras v4 (code-mix), Sarvam 105B (structured output) | [capture.ts](web/src/lib/sarvam/capture.ts) |
 | **Categorise unknown merchants** | Your rules and the merchant list go first. For the rest Sarvam suggests a category with its confidence, and you confirm. | Sarvam 105B | [capture.ts](web/src/lib/sarvam/capture.ts) |
 | **Nudges in 11 languages** | Short savings nudges built from your own numbers, translated and read aloud. | Mayura v1, Bulbul v3 | [nudges.ts](web/src/lib/sarvam/nudges.ts) |
 
-The agent only proposes. Nothing it adds or categorises is final until you confirm it in Review.
+The agent only proposes. Nothing it adds, changes or deletes happens until you confirm it.
 
 [Recording of the first version of Ask Gullak](docs/demo/ask-gullak.mp4)
 
 ### Try it
 
-1. Open the [live demo](https://vkdev01.github.io/gullak/), go to **Ledger** and load demo data.
-2. Paste your [Sarvam API key](https://indus.sarvam.ai/key-management) into any Sarvam panel.
-3. On **Ledger**, type or speak `Aaj Swiggy pe 380 aur Raju kirana ko 90`, then open **Review**.
-4. On **Dashboard**, ask `Is mahine kitna bacha?` and switch the nudges to your language.
+1. Open the [live demo](https://vkdev01.github.io/gullak/) and click **Load demo data**.
+2. Open **Settings** and paste your [Sarvam API key](https://indus.sarvam.ai/key-management).
+3. Try `Where did my money go this month?`, then `Aaj Swiggy pe 380 aur auto ko 90` and confirm.
+4. Try `Food ke liye 8000 ka budget banao`, `Start a Goa trip goal of 50000`, or speak.
+5. Switch to **Dashboard** and change the nudges to your language.
 
 The key stays in your browser and there is no Gullak server in the demo. What you say or type, the figures
-Ask Gullak looks up, the merchant rows you ask it to categorise and the nudge text go to `api.sarvam.ai`.
+and entries the agent looks up, the merchant rows you ask it to categorise and the nudge text go to
+`api.sarvam.ai`.
 
 ## Layout
 

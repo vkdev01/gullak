@@ -63,7 +63,10 @@
 .span8 { grid-column: span 8; }
 .span4 { grid-column: span 4; }
 .span12 { grid-column: span 12; }
-.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 14px; > * { flex: 1; } }
+
+// a dismissed or finished checklist must not leave a gap
+.grid > :empty { display: none; }
 
 @include m.mq(md) {
   .span8, .span4, .span12 { grid-column: 1 / -1; }

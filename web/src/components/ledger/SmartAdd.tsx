@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import KeyPrompt from "@/components/sarvam/KeyPrompt";
 import MicButton from "@/components/sarvam/MicButton";
-import SarvamKey from "@/components/sarvam/SarvamKey";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
 import Select from "@/components/ui/Select";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
 import { api, type Account, type Category, type Txn } from "@/lib/api";
@@ -28,6 +29,7 @@ export default function SmartAdd({ accounts, categories, preferredAccountId, onA
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [added, setAdded] = useState<Txn[]>([]);
+  const [open, setOpen] = useState(false);
   const spending = accounts.filter((a) => a.kind !== "investment");
   const accountId = chosen || preferredAccountId || spending[0]?.id || accounts[0]?.id || "";
 
@@ -87,13 +89,24 @@ export default function SmartAdd({ accounts, categories, preferredAccountId, onA
 
   const nameOf = (id: string | null) => categories.find((c) => c.id === id)?.name ?? "uncategorised";
 
+  if (!open) {
+    return (
+      <p className={s.hint}>
+        <button type="button" className={s.link} onClick={() => setOpen(true)}>
+          <Icon name="mic" size={14} />
+          Speak or type several spends in any language
+        </button>
+      </p>
+    );
+  }
+
   return (
     <section className={s.panel}>
       <h2 className={s.title}>Say it in your language</h2>
       <p className={s.hint}>
         Saaras hears it, Sarvam 105B splits it into entries, and you confirm them in Review.
       </p>
-      <SarvamKey />
+      <KeyPrompt />
       {apiKey && (
         <form className={s.row} onSubmit={submit}>
           <input

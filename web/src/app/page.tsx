@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useDashboard } from "@/hooks/useDashboard";
 import { isDemoMode, resetDemoData } from "@/lib/api";
-import AskGullak from "@/components/dashboard/AskGullak";
+import AskBar from "@/components/dashboard/AskBar";
 import BudgetStrip from "@/components/dashboard/BudgetStrip";
 import DueSoon from "@/components/dashboard/DueSoon";
 import GoalsRail from "@/components/dashboard/GoalsRail";
@@ -12,6 +12,7 @@ import InsightList from "@/components/dashboard/InsightList";
 import Nudges from "@/components/dashboard/Nudges";
 import SetupChecklist from "@/components/dashboard/SetupChecklist";
 import SpendChart from "@/components/dashboard/SpendChart";
+import StatTiles from "@/components/dashboard/StatTiles";
 import WhereItWent from "@/components/dashboard/WhereItWent";
 import Button from "@/components/ui/Button";
 import d from "@/components/dashboard/dashboard.module.scss";
@@ -101,19 +102,19 @@ export default function DashboardPage() {
         </p>
       )}
 
-      <SetupChecklist data={dashboard} />
+      <AskBar />
 
       <div className={s.grid}>
+        <div className={s.span12}>
+          <StatTiles data={dashboard} />
+        </div>
+
         <div className={s.span12}>
           <HeroCard data={dashboard} />
         </div>
 
         <div className={s.span12}>
-          <AskGullak />
-        </div>
-
-        <div className={s.span12}>
-          <Nudges data={dashboard} />
+          <SetupChecklist data={dashboard} />
         </div>
 
         <div className={s.span8}>
@@ -130,6 +131,10 @@ export default function DashboardPage() {
 
         <div className={s.span12}>
           <BudgetStrip data={dashboard} />
+        </div>
+
+        <div className={s.span12}>
+          <Nudges data={dashboard} />
         </div>
 
         <div className={s.span12}>

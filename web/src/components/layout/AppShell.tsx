@@ -6,7 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from "@headlessui/react";
 import { api, isDemoMode, setToken } from "@/lib/api";
 import { navGroups, site } from "@/config/site";
+import SettingsDialog, { openSettings } from "@/components/settings/SettingsDialog";
+import Icon from "@/components/ui/Icon";
 import CommandPalette from "./CommandPalette";
+import ModeSwitch, { MODE_STORAGE } from "./ModeSwitch";
 import s from "./AppShell.module.scss";
 
 const trim = (path: string) => (path.length > 1 ? path.replace(/\/$/, "") : path);
@@ -30,6 +33,11 @@ function AccountMenu({ me, compact = false }: { me: Me; compact?: boolean }) {
         )}
       </MenuButton>
       <MenuItems anchor={compact ? "bottom end" : "top start"} transition className={s.menu}>
+        <MenuItem>
+          <button type="button" onClick={openSettings}>
+            Settings
+          </button>
+        </MenuItem>
         <MenuItem>
           <Link href="/accounts/">Accounts &amp; net worth</Link>
         </MenuItem>
@@ -58,6 +66,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [palette, setPalette] = useState(false);
   const [me, setMe] = useState<Me>(null);
   const signedOut = pathname === "/login";
+  const router = useRouter();
+  const assistant = pathname === "/agent";
+
+  // only when the app is first opened, so the Dashboard link keeps working afterwards
+  useEffect(() => {
+    if (pathname === "/" && localStorage.getItem(MODE_STORAGE) !== "manual") router.replace("/agent/");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (signedOut) return;
@@ -76,6 +92,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (signedOut) return <>{children}</>;
+  if (assistant) {
+    return (
+      <>
+        {children}
+        <SettingsDialog />
+      </>
+    );
+  }
 
   const links = navGroups.flatMap((g) => g.items);
 
@@ -85,6 +109,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className={s.mark}>
           <i>G</i> {site.name}
         </Link>
+        <ModeSwitch mode="manual" dark />
         <button type="button" className={s.jumpBtn} onClick={() => setPalette(true)}>
           <span>Jump to…</span>
           <kbd>⌘K</kbd>
@@ -100,19 +125,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={trim(item.href) === pathname ? "page" : undefined}
                   className={trim(item.href) === pathname ? s.on : undefined}
                 >
+                  <Icon name={item.icon} size={17} />
                   {item.label}
                 </Link>
               ))}
             </div>
           ))}
         </nav>
+        <button type="button" className={s.settingsBtn} onClick={openSettings}>
+          <Icon name="settings" size={17} />
+          Settings
+        </button>
         <AccountMenu me={me} />
       </aside>
 
       <header className={s.top}>
         <Link href="/" className={s.mark}>
-          <i>G</i> {site.name}
+          <i>G</i> <span className={s.markName}>{site.name}</span>
         </Link>
+        <ModeSwitch mode="manual" />
         <nav className={s.topNav} aria-label="Main">
           {links.map((item) => (
             <Link key={item.href} href={item.href} className={trim(item.href) === pathname ? s.on : undefined}>
@@ -125,6 +156,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className={s.content}>{children}</div>
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      <SettingsDialog />
     </div>
   );
 }

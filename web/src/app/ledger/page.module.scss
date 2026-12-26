@@ -22,42 +22,55 @@
 .sub { font-size: 12.5px; color: t.$dim; margin: 4px 0 0; }
 .actions { display: flex; gap: 8px; }
 
-/* the period band: one number big, three small, no three identical boxes */
+/* the period band: one number big, three small */
 .period {
-  @include m.card;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 14px 20px;
-  margin-bottom: 12px;
+  padding: 18px 24px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
+  border-radius: t.$radius;
+  background: t.$deep;
+  color: t.$on-dark;
+  box-shadow: t.$shadow-lift;
 }
 
 .periodMain { display: flex; flex-direction: column; gap: 2px; }
 
 .periodLabel {
   @include m.kicker;
+  color: t.$on-dark-dim;
 }
 
 .periodValue {
   @include m.figure-lg;
-  font-size: 28px;
+  font-size: 32px;
 }
 
 .periodSide {
   display: flex;
-  gap: 28px;
+  gap: 12px;
 
-  div { display: flex; flex-direction: column; gap: 2px; }
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 92px;
+    padding: 8px 12px;
+    border: 1px solid t.$glass-line;
+    border-radius: t.$radius-sm;
+    background: t.$glass;
+  }
 }
 
 .periodSmall {
   font-family: t.$mono;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 
-  &.neg { color: t.$clay; }
+  &.neg { color: t.$butter; }
 }
 
 .note {
@@ -76,6 +89,6 @@
 }
 
 @include m.mq(md) {
-  .periodSide { gap: 18px; }
-  .periodValue { font-size: 24px; }
+  .periodSide { gap: 8px; div { min-width: 0; padding: 6px 9px; } }
+  .periodValue { font-size: 26px; }
 }
