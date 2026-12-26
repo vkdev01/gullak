@@ -132,6 +132,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ))}
         </nav>
+        <Link href="/demo/" className={s.settingsBtn}>
+          <Icon name="volume" size={17} />
+          Watch the demo
+        </Link>
         <button type="button" className={s.settingsBtn} onClick={openSettings}>
           <Icon name="settings" size={17} />
           Settings

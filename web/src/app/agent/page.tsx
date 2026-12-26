@@ -136,7 +136,7 @@ export default function AgentPage() {
                   </h1>
                   <p>
                     Type or speak in your language. Gullak reads your ledger through its own functions, and nothing
-                    changes until you confirm it.
+                    changes until you confirm it. <Link href="/demo/">Watch the demo</Link>
                   </p>
                   {overview && !empty && (
                     <p className={s.compactBalance}>

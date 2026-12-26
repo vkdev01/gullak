@@ -30,7 +30,7 @@ The agent only proposes. Nothing it adds, changes or deletes happens until you c
 model next to the message box: **Fast** (Sarvam 105B Conversations) or **Deep** (Sarvam 105B with reasoning).
 The advice is general guidance, not regulated financial advice.
 
-[Recording of the first version of Ask Gullak](docs/demo/ask-gullak.mp4)
+**[Watch the demo video](https://vkdev01.github.io/gullak/demo/)** (4 minutes: the assistant with voice, then a short tour)
 
 ### Try it
 

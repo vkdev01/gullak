@@ -86,6 +86,7 @@
   }
 
   > p { color: t.$dim; max-width: 50ch; margin: 0 auto 14px; }
+  > p a { color: t.$green; font-weight: 600; white-space: nowrap; }
 
   @include m.mq(sm) { h1 { font-size: 23px; } }
 }
