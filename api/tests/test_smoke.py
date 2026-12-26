@@ -1,5 +1,8 @@
 """MVP 0 exit criteria: the ledger adds up, and households cannot see each other."""
 
+from datetime import date
+
+
 def test_health(client):
     assert client.get("/healthz").json() == {"ok": True}
 
@@ -22,7 +25,7 @@ def test_tenant_isolation_and_ledger(household):
         json={
             "account_id": account_id,
             "amount": 32_000,
-            "occurred_at": "2026-11-10",
+            "occurred_at": date.today().isoformat(),
             "merchant": "Swiggy",
             "category_id": leaf["id"],
         },
@@ -41,7 +44,7 @@ def test_tenant_isolation_and_ledger(household):
     assert c.post(
         "/transactions",
         headers=bilal,
-        json={"account_id": account_id, "amount": 100, "occurred_at": "2026-11-10", "merchant": "X"},
+        json={"account_id": account_id, "amount": 100, "occurred_at": date.today().isoformat(), "merchant": "X"},
     ).status_code == 404
 
     assert c.get("/transactions").status_code == 401
