@@ -3,24 +3,26 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import AgentReply from "@/components/agent/AgentReply";
+import GlancePanel from "@/components/agent/GlancePanel";
 import s from "@/components/agent/agent.module.scss";
 import ModeSwitch from "@/components/layout/ModeSwitch";
 import MicButton from "@/components/sarvam/MicButton";
 import SarvamKey from "@/components/sarvam/SarvamKey";
 import Button from "@/components/ui/Button";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import { useAgent, ASK_STORAGE } from "@/hooks/useAgent";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
-import { api, type Account, type Dashboard } from "@/lib/api";
+import { api, type Account, type Dashboard, type GroupRow } from "@/lib/api";
 import { money } from "@/lib/format";
 import { transcribe } from "@/lib/sarvam/client";
 
-const SUGGESTIONS = [
-  "Is mahine kitna bacha?",
-  "Where did my money go this month?",
-  "Aaj Swiggy pe 380 aur auto ko 90",
-  "Food ke liye 8000 ka budget banao",
-  "Start a Goa trip goal of 50000",
-  "Show my last 5 Swiggy entries",
+const SUGGESTIONS: { icon: IconName; title: string; text: string }[] = [
+  { icon: "wallet", title: "How am I doing?", text: "Is mahine kitna bacha?" },
+  { icon: "chart", title: "Break it down", text: "Where did my money go this month?" },
+  { icon: "plus", title: "Add by talking", text: "Aaj Swiggy pe 380 aur auto ko 90" },
+  { icon: "budget", title: "Set a budget", text: "Food ke liye 8000 ka budget banao" },
+  { icon: "goal", title: "Save for something", text: "Start a Goa trip goal of 50000" },
+  { icon: "search", title: "Find entries", text: "Show my last 5 Swiggy entries" },
 ];
 
 export default function AgentPage() {
@@ -28,6 +30,7 @@ export default function AgentPage() {
   const chat = useAgent(apiKey);
   const [text, setText] = useState("");
   const [overview, setOverview] = useState<Dashboard | null>(null);
+  const [categories, setCategories] = useState<GroupRow[]>([]);
   const [upload, setUpload] = useState<{ name: string; csv: string; accounts: Account[] } | null>(null);
   const [notice, setNotice] = useState("");
   const [seeding, setSeeding] = useState(false);
@@ -35,9 +38,15 @@ export default function AgentPage() {
   const file = useRef<HTMLInputElement>(null);
   const busy = Boolean(chat.busy);
 
-  // re-read after every turn, so the strip reflects what was just changed
+  // re-read after every turn, so the panel reflects what was just changed
   useEffect(() => {
-    api.dashboard().then(setOverview, (e: Error) => setNotice(e.message));
+    api
+      .dashboard()
+      .then(async (d) => {
+        setCategories(await api.group("category", d.period_start, d.period_end));
+        setOverview(d);
+      })
+      .catch((e: Error) => setNotice(e.message));
   }, [chat.messages, seeding]);
 
   useEffect(() => {
@@ -98,7 +107,7 @@ export default function AgentPage() {
         <Link href="/agent/" className={s.mark}>
           <i>G</i> Gullak
         </Link>
-        <ModeSwitch mode="agent" />
+        <ModeSwitch mode="agent" dark />
         {chat.messages.length > 0 && (
           <button type="button" className={s.newChat} onClick={chat.reset} disabled={busy}>
             New chat
@@ -106,141 +115,153 @@ export default function AgentPage() {
         )}
       </header>
 
-      <main className={s.thread}>
-        {chat.messages.length === 0 && (
-          <div className={s.welcome}>
-            <h1>Namaste. What shall we do with your money?</h1>
-            <p>
-              Ask, add, budget or fix entries by typing or speaking in your language. Gullak reads your ledger through
-              its own functions, and nothing changes until you confirm it.
-            </p>
-            {overview && !empty && (
-              <dl className={s.strip}>
-                <div>
-                  <dt>Free to spend</dt>
-                  <dd>{money(overview.free_to_spend)}</dd>
+      <div className={s.body}>
+        <div className={s.column}>
+          <div className={s.scroll}>
+            <main className={s.thread}>
+              {chat.messages.length === 0 && (
+                <div className={s.welcome}>
+                  <span className={s.orb}>
+                    <Icon name="sparkle" size={30} />
+                  </span>
+                  <h1>
+                    Namaste. <em>What shall we do with your money?</em>
+                  </h1>
+                  <p>
+                    Type or speak in your language. Gullak reads your ledger through its own functions, and nothing
+                    changes until you confirm it.
+                  </p>
+                  {overview && !empty && (
+                    <p className={s.compactBalance}>
+                      <b>{money(overview.free_to_spend)}</b> free to spend · {overview.days_left} days left
+                    </p>
+                  )}
+                  {empty && (
+                    <div className={s.callout}>
+                      <span>Your ledger is empty this month. Attach a bank statement, or try it with sample data.</span>
+                      <Button size="sm" onClick={() => void loadDemo()} disabled={seeding}>
+                        {seeding ? "Loading…" : "Load demo data"}
+                      </Button>
+                    </div>
+                  )}
+                  <div className={s.suggestions}>
+                    {SUGGESTIONS.map((x) => (
+                      <button
+                        key={x.text}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => (apiKey ? void chat.send(x.text) : setText(x.text))}
+                      >
+                        <span>
+                          <Icon name={x.icon} />
+                        </span>
+                        <b>{x.title}</b>
+                        <small>{x.text}</small>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <dt>Spent</dt>
-                  <dd>{money(overview.spent)}</dd>
-                </div>
-                <div>
-                  <dt>Days left</dt>
-                  <dd>{overview.days_left}</dd>
-                </div>
-              </dl>
-            )}
-            {empty && (
-              <div className={s.callout}>
-                <span>Your ledger is empty this month. Attach a bank statement, or try it with sample data.</span>
-                <Button size="sm" variant="ghost" onClick={() => void loadDemo()} disabled={seeding}>
-                  {seeding ? "Loading…" : "Load demo data"}
-                </Button>
+              )}
+
+              {chat.messages.map((m) =>
+                m.role === "user" ? (
+                  <p key={m.id} className={s.mine}>
+                    {m.text}
+                  </p>
+                ) : m.role === "error" ? (
+                  <p key={m.id} className={s.error} role="alert">
+                    {m.text}
+                  </p>
+                ) : (
+                  <div key={m.id} className={s.turn}>
+                    <span className={s.avatar} aria-hidden="true">
+                      <Icon name="sparkle" size={15} />
+                    </span>
+                    <AgentReply
+                      message={m}
+                      apiKey={apiKey}
+                      busy={busy}
+                      onConfirm={() => void (m.local ? chat.confirmImport(m.id, m.actions[0]) : chat.confirm(m.id))}
+                      onCancel={() => chat.cancel(m.id)}
+                      onUndo={() => void chat.undo(m.id, m.outcomes ?? [])}
+                    />
+                  </div>
+                ),
+              )}
+
+              <div aria-live="polite">{chat.busy && <p className={s.typing}>{chat.busy}</p>}</div>
+              <div ref={end} />
+            </main>
+          </div>
+
+          <footer className={s.composer}>
+            {!apiKey && (
+              <div className={s.keyCard}>
+                <p>
+                  Add your Sarvam API key to chat. It stays in this browser; messages go to Sarvam. No key? Use the{" "}
+                  <Link href="/" onClick={() => localStorage.setItem("gullak.mode", "manual")}>
+                    dashboard
+                  </Link>
+                  .
+                </p>
+                <SarvamKey />
               </div>
             )}
-          </div>
-        )}
-
-        {chat.messages.map((m) =>
-          m.role === "user" ? (
-            <p key={m.id} className={s.mine}>
-              {m.text}
-            </p>
-          ) : m.role === "error" ? (
-            <p key={m.id} className={s.error} role="alert">
-              {m.text}
-            </p>
-          ) : (
-            <AgentReply
-              key={m.id}
-              message={m}
-              apiKey={apiKey}
-              busy={busy}
-              onConfirm={() => void (m.local ? chat.confirmImport(m.id, m.actions[0]) : chat.confirm(m.id))}
-              onCancel={() => chat.cancel(m.id)}
-              onUndo={() => void chat.undo(m.id, m.outcomes ?? [])}
-            />
-          ),
-        )}
-
-        <div aria-live="polite">{chat.busy && <p className={s.typing}>{chat.busy}</p>}</div>
-        <div ref={end} />
-      </main>
-
-      <footer className={s.composer}>
-        {!apiKey && (
-          <div className={s.keyCard}>
-            <p>
-              Add your Sarvam API key to talk to Gullak. It stays in this browser. Your messages and the figures they
-              need are sent to Sarvam. No key? Use the{" "}
-              <Link href="/" onClick={() => localStorage.setItem("gullak.mode", "manual")}>
-                dashboard
-              </Link>
-              .
-            </p>
-            <SarvamKey />
-          </div>
-        )}
-        {notice && <p className={s.error}>{notice}</p>}
-        {upload && (
-          <div className={s.chips} role="group" aria-label="Account for the statement">
-            <span>Import {upload.name} into:</span>
-            {upload.accounts.map((a) => (
+            {notice && <p className={s.error}>{notice}</p>}
+            {upload && (
+              <div className={s.chips} role="group" aria-label="Account for the statement">
+                <span>Import {upload.name} into:</span>
+                {upload.accounts.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => {
+                      setUpload(null);
+                      void chat.importStatement(upload.name, upload.csv, a);
+                    }}
+                  >
+                    {a.name}
+                  </button>
+                ))}
+                <button type="button" onClick={() => setUpload(null)}>
+                  Cancel
+                </button>
+              </div>
+            )}
+            <form className={s.inputBar} onSubmit={submit}>
+              <input ref={file} type="file" accept=".csv,text/csv" hidden onChange={(e) => void pick(e)} />
               <button
-                key={a.id}
                 type="button"
-                onClick={() => {
-                  setUpload(null);
-                  void chat.importStatement(upload.name, upload.csv, a);
-                }}
+                className={s.iconBtn}
+                disabled={busy}
+                onClick={() => file.current?.click()}
+                aria-label="Attach a CSV bank statement"
+                title="Attach a CSV bank statement"
               >
-                {a.name}
+                <Icon name="clip" />
               </button>
-            ))}
-            <button type="button" onClick={() => setUpload(null)}>
-              Cancel
-            </button>
-          </div>
-        )}
-        {apiKey && chat.messages.length === 0 && (
-          <div className={s.chips}>
-            {SUGGESTIONS.map((suggestion) => (
-              <button key={suggestion} type="button" disabled={busy} onClick={() => void chat.send(suggestion)}>
-                {suggestion}
+              <input
+                className={s.field}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={apiKey ? "Ask or tell Gullak anything…" : "Add your key to start"}
+                aria-label="Message Gullak"
+              />
+              <MicButton
+                compact
+                disabled={busy || !apiKey}
+                onError={setNotice}
+                onClip={(audio) => void chat.send(() => transcribe(apiKey, audio, "codemix"))}
+              />
+              <button type="submit" className={s.sendBtn} disabled={busy || !apiKey || !text.trim()} aria-label="Send">
+                <Icon name="send" />
               </button>
-            ))}
-          </div>
-        )}
-        <form className={s.inputBar} onSubmit={submit}>
-          <input ref={file} type="file" accept=".csv,text/csv" hidden onChange={(e) => void pick(e)} />
-          <Button
-            size="sm"
-            variant="ghost"
-            type="button"
-            disabled={busy}
-            onClick={() => file.current?.click()}
-            aria-label="Attach a CSV bank statement"
-          >
-            📎
-          </Button>
-          <input
-            className={s.field}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={apiKey ? "Ask or tell Gullak anything…" : "Add your key to start"}
-            aria-label="Message Gullak"
-          />
-          <MicButton
-            disabled={busy || !apiKey}
-            onError={setNotice}
-            onClip={(audio) => void chat.send(() => transcribe(apiKey, audio, "codemix"))}
-          />
-          <Button size="sm" type="submit" disabled={busy || !apiKey || !text.trim()}>
-            Send
-          </Button>
-        </form>
-        {apiKey && <SarvamKey />}
-      </footer>
+            </form>
+            {apiKey && <SarvamKey />}
+          </footer>
+        </div>
+        {overview && !empty && <GlancePanel data={overview} categories={categories} />}
+      </div>
     </div>
   );
 }

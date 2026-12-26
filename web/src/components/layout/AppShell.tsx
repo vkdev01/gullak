@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from "@headlessui/react";
 import { api, isDemoMode, setToken } from "@/lib/api";
 import { navGroups, site } from "@/config/site";
+import Icon from "@/components/ui/Icon";
 import CommandPalette from "./CommandPalette";
 import ModeSwitch, { MODE_STORAGE } from "./ModeSwitch";
 import s from "./AppShell.module.scss";
@@ -94,7 +95,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className={s.mark}>
           <i>G</i> {site.name}
         </Link>
-        <ModeSwitch mode="manual" />
+        <ModeSwitch mode="manual" dark />
         <button type="button" className={s.jumpBtn} onClick={() => setPalette(true)}>
           <span>Jump to…</span>
           <kbd>⌘K</kbd>
@@ -110,6 +111,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={trim(item.href) === pathname ? "page" : undefined}
                   className={trim(item.href) === pathname ? s.on : undefined}
                 >
+                  <Icon name={item.icon} size={17} />
                   {item.label}
                 </Link>
               ))}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { MODE_STORAGE } from "@/components/layout/ModeSwitch";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
 import { ASK_STORAGE } from "@/hooks/useAgent";
 
 /** Hands a question from the dashboard to the assistant. */
@@ -20,12 +21,14 @@ export default function AskBar() {
   }
 
   return (
-    <form className={s.row} onSubmit={ask}>
+    <form className={s.askBar} onSubmit={ask}>
+      <span className={s.askIcon}>
+        <Icon name="sparkle" />
+      </span>
       <input
-        className={s.field}
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
-        placeholder="✦ Ask Gullak in any language — Is mahine kitna bacha?"
+        placeholder="Ask Gullak in any language — Is mahine kitna bacha?"
         aria-label="Ask Gullak"
       />
       <Button size="sm" type="submit">

@@ -12,6 +12,7 @@ import InsightList from "@/components/dashboard/InsightList";
 import Nudges from "@/components/dashboard/Nudges";
 import SetupChecklist from "@/components/dashboard/SetupChecklist";
 import SpendChart from "@/components/dashboard/SpendChart";
+import StatTiles from "@/components/dashboard/StatTiles";
 import WhereItWent from "@/components/dashboard/WhereItWent";
 import Button from "@/components/ui/Button";
 import d from "@/components/dashboard/dashboard.module.scss";
@@ -103,11 +104,17 @@ export default function DashboardPage() {
 
       <AskBar />
 
-      <SetupChecklist data={dashboard} />
-
       <div className={s.grid}>
         <div className={s.span12}>
+          <StatTiles data={dashboard} />
+        </div>
+
+        <div className={s.span12}>
           <HeroCard data={dashboard} />
+        </div>
+
+        <div className={s.span12}>
+          <SetupChecklist data={dashboard} />
         </div>
 
         <div className={s.span8}>

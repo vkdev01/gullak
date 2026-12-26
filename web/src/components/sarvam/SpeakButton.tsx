@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Icon from "@/components/ui/Icon";
 import { speak, spokenLanguage } from "@/lib/sarvam/client";
 import s from "./sarvam.module.scss";
 
@@ -27,7 +28,8 @@ export default function SpeakButton({ apiKey, text, language }: { apiKey: string
   return (
     <span>
       <button type="button" className={s.link} onClick={() => void play()} disabled={busy}>
-        {busy ? "Preparing audio…" : "🔊 Listen"}
+        <Icon name="volume" size={14} />
+        {busy ? "Preparing audio…" : "Listen"}
       </button>
       {error && <span className={s.error}> {error}</span>}
     </span>

@@ -1,71 +1,142 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
-.screen { display: flex; flex-direction: column; min-height: 100dvh; }
+.screen { display: flex; flex-direction: column; height: 100dvh; }
 
 .top {
-  position: sticky;
-  top: 0;
-  z-index: 30;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
   padding: 10px 18px;
-  background: t.$paper;
-  border-bottom: 1px solid t.$line;
+  background: t.$night;
+  color: t.$on-dark;
 
   @include m.mq(sm) { padding: 8px 12px; gap: 8px; }
 }
 
 .mark {
-  display: flex; align-items: center; gap: 8px;
-  font-family: t.$display; font-weight: 600; font-size: 17px;
+  display: flex; align-items: center; gap: 10px;
+  font-family: t.$display; font-weight: 800; font-size: 18px;
 
   i {
-    width: 22px; height: 22px; border-radius: 5px; background: t.$green; color: t.$card;
-    display: flex; align-items: center; justify-content: center; font-size: 12px; font-style: normal;
+    width: 28px; height: 28px; border-radius: 9px; background: t.$brand; color: t.$card;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-style: normal;
   }
 }
 
 .newChat {
   justify-self: end;
   white-space: nowrap;
+  padding: 5px 12px;
+  border: 1px solid t.$glass-line;
+  border-radius: 999px;
   font-size: 12px;
-  color: t.$green;
+  color: t.$on-dark;
 
-  &:disabled { color: t.$dim; cursor: default; }
+  &:hover:not(:disabled) { background: t.$glass; }
+  &:disabled { opacity: 0.5; cursor: default; }
 }
+
+.body { display: flex; flex: 1; min-height: 0; max-width: 1220px; width: 100%; margin: 0 auto; }
+
+.column { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
 
 .thread, .composer {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 18px;
 }
 
-.thread { flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 22px; padding-bottom: 16px; }
+.thread {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 22px;
+  padding-bottom: 14px;
+}
 
 .welcome {
   margin: auto 0;
   text-align: center;
 
-  h1 { font-size: 27px; line-height: 1.25; margin-bottom: 8px; }
-  > p { color: t.$dim; max-width: 52ch; margin: 0 auto 18px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 14px 0 8px; }
+
+  h1 em {
+    display: block;
+    font-style: normal;
+    background: t.$brand;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  > p { color: t.$dim; max-width: 50ch; margin: 0 auto 14px; }
+
+  @include m.mq(sm) { h1 { font-size: 23px; } }
 }
 
-.strip {
+.orb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  background: t.$deep;
+  color: t.$mint;
+  box-shadow: 0 16px 32px -14px rgba(15, 118, 107, 0.8);
+
+  @include m.mq(sm) { width: 50px; height: 50px; border-radius: 16px; }
+}
+
+// the side panel carries this on wide screens
+.compactBalance {
+  b { color: t.$green; font-weight: 800; }
+  @media (min-width: t.$bp-lg) { display: none; }
+}
+
+.suggestions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin: 0;
+  margin-top: 18px;
+  text-align: left;
 
-  div { @include m.card; padding: 12px; }
-  dt { @include m.kicker; }
-  dd { @include m.figure-lg; margin: 4px 0 0; font-size: 22px; }
+  @media (max-width: t.$bp-lg) { grid-template-columns: repeat(2, 1fr); }
+
+  button {
+    @include m.card;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px;
+    text-align: left;
+    transition: transform 140ms, box-shadow 140ms, border-color 140ms;
+
+    &:hover:not(:disabled) { transform: translateY(-2px); border-color: t.$green; box-shadow: t.$shadow-lift; }
+  }
+
+  span {
+    display: inline-flex;
+    padding: 7px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    background: t.$green-soft;
+    color: t.$green;
+  }
+
+  b { font-size: 13px; }
+  small { font-size: 12px; color: t.$dim; line-height: 1.4; }
 
   @include m.mq(sm) {
-    dd { font-size: 17px; }
+    button { padding: 10px; }
+    span { display: none; }
   }
 }
 
@@ -75,7 +146,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: t.$radius;
   background: t.$butter-soft;
   color: t.$butter-ink;
@@ -84,19 +155,44 @@
 
 .mine {
   align-self: flex-end;
-  max-width: 82%;
+  max-width: 80%;
   margin: 0;
-  padding: 9px 14px;
-  border-radius: 16px 16px 4px 16px;
-  background: t.$green;
+  padding: 10px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: t.$brand;
   color: t.$card;
+  box-shadow: t.$shadow;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.reply { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.turn { display: flex; gap: 10px; align-items: flex-start; }
 
-.text { margin: 0; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: t.$deep;
+  color: t.$mint;
+
+  @include m.mq(sm) { display: none; }
+}
+
+.reply { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.text {
+  @include m.card;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 4px t.$radius t.$radius t.$radius;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .typing { margin: 0; font-size: 12.5px; color: t.$dim; animation: pulse 1.2s ease-in-out infinite; }
 
@@ -107,9 +203,9 @@
 .card, .action {
   @include m.card;
   width: 100%;
-  padding: 14px 16px;
+  padding: 16px 18px;
 
-  h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
   ul { list-style: none; margin: 0; padding: 0; }
 }
 
@@ -119,7 +215,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 12px;
     align-items: baseline;
-    padding: 6px 0;
+    padding: 7px 0;
     border-bottom: 1px solid t.$line-soft;
     font-size: 13px;
 
@@ -137,12 +233,12 @@
 
 .bar {
   grid-column: 1 / -1;
-  height: 4px;
-  margin-top: 4px;
-  border-radius: 2px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 3px;
   background: t.$sunken;
 
-  i { display: block; height: 100%; border-radius: 2px; background: t.$green; }
+  i { display: block; height: 100%; border-radius: 3px; background: t.$brand; }
 }
 
 .warn {
@@ -155,21 +251,22 @@
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 8px;
 
-  li { display: flex; flex-direction: column; padding: 8px 10px; border-radius: t.$radius-sm; background: t.$sunken; }
-  b { @include m.figure-lg; order: -1; font-size: 19px; }
+  li { display: flex; flex-direction: column; padding: 12px; border-radius: t.$radius-sm; background: t.$sunken; }
+  li:first-child { background: t.$deep; color: t.$on-dark; .rowLabel { color: t.$on-dark-dim; } b { color: t.$mint; } }
+  b { @include m.figure-lg; order: -1; font-size: 20px; }
   .rowLabel { font-size: 11px; color: t.$dim; }
 }
 
 .action {
-  border-left: 3px solid t.$green;
+  border: 1px solid t.$green;
+  background: linear-gradient(180deg, t.$green-soft 0, t.$card 52px);
 
-  li { font-size: 13px; padding: 2px 0; overflow-wrap: anywhere; }
-  > div + div:not([class]) { margin-top: 10px; }
+  li { font-size: 13px; padding: 3px 0; overflow-wrap: anywhere; }
 }
 
-.danger { border-left-color: t.$danger; }
+.danger { border-color: t.$danger; background: t.$card; }
 
-.buttons { display: flex; gap: 8px; margin-top: 12px; }
+.buttons { display: flex; gap: 8px; margin-top: 14px; }
 
 .settled {
   display: flex;
@@ -178,18 +275,15 @@
   font-size: 12px;
   color: t.$dim;
 
-  button { color: t.$green; font-size: 12px; text-decoration: underline; }
+  button { color: t.$green; font-size: 12px; font-weight: 600; text-decoration: underline; }
 }
 
-.outcome { margin: 6px 0 0; font-size: 12.5px; color: t.$green-ink; overflow-wrap: anywhere; }
+.outcome { margin: 6px 0 0; font-size: 12.5px; font-weight: 600; color: t.$green-ink; overflow-wrap: anywhere; }
 
 .composer {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
-  padding-top: 8px;
+  flex: none;
+  padding-top: 6px;
   padding-bottom: 12px;
-  background: t.$paper;
 
   > p { margin: 6px 0 0; text-align: center; }
 }
@@ -197,10 +291,10 @@
 .keyCard {
   @include m.card;
   margin-bottom: 10px;
-  padding: 14px 16px 6px;
-  font-size: 13px;
+  padding: 12px 14px 2px;
+  font-size: 12.5px;
 
-  p { margin: 0 0 10px; }
+  p { margin: 0 0 8px; }
   a { color: t.$green; text-decoration: underline; }
 }
 
@@ -218,27 +312,22 @@
     border-radius: 999px;
     background: t.$card;
     font-size: 12.5px;
-    color: t.$ink2;
 
     &:hover { border-color: t.$green; color: t.$green; }
-  }
-
-  @include m.mq(sm) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    button, span { white-space: nowrap; }
   }
 }
 
 .inputBar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
+  gap: 4px;
+  padding: 7px;
   border: 1px solid t.$line;
-  border-radius: 14px;
+  border-radius: 999px;
   background: t.$card;
-  box-shadow: t.$shadow-pop;
+  box-shadow: t.$shadow-lift;
+
+  &:focus-within { border-color: t.$green; box-shadow: 0 0 0 4px t.$green-soft; }
 }
 
 .field {
@@ -249,4 +338,39 @@
   background: transparent;
   padding: 8px 4px;
   font-size: 14px;
+}
+
+.iconBtn, .sendBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+
+  &:disabled { cursor: default; opacity: 0.4; }
+}
+
+.iconBtn { color: t.$dim; &:hover:not(:disabled) { background: t.$sunken; color: t.$green; } }
+
+.sendBtn { background: t.$brand; color: t.$card; }
+
+// short windows: keep the welcome above the message bar without scrolling
+@include m.mq(sm) {
+  .orb { display: none; }
+  .welcome h1 { margin-top: 0; font-size: 21px; }
+  .welcome > p { font-size: 12.5px; margin-bottom: 8px; }
+  .suggestions { margin-top: 8px; gap: 8px; }
+}
+
+@media (max-height: 860px) and (min-width: t.$bp-sm) {
+  .thread { padding-top: 12px; }
+  .orb { width: 46px; height: 46px; border-radius: 15px; }
+  .welcome h1 { font-size: 24px; margin: 8px 0 4px; }
+  .welcome h1 em { display: inline; }
+  .welcome > p { max-width: 62ch; font-size: 13px; margin-bottom: 8px; }
+  .suggestions { margin-top: 10px; }
+  .suggestions button { padding: 10px 12px; }
+  .suggestions span { display: none; }
 }

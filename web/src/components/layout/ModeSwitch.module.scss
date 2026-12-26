@@ -23,6 +23,14 @@
 .on {
   background: t.$card;
   color: t.$green !important;
-  font-weight: 500;
+  font-weight: 600;
   box-shadow: t.$shadow;
+}
+
+.dark {
+  border-color: t.$glass-line;
+  background: t.$glass;
+
+  a { color: t.$on-dark-dim; }
+  .on { background: t.$mint; color: t.$green-ink !important; }
 }

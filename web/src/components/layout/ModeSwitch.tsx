@@ -7,7 +7,7 @@ export type Mode = "agent" | "manual";
 export const MODE_STORAGE = "gullak.mode";
 
 /** The assistant is the default view; choosing the dashboard is remembered. */
-export default function ModeSwitch({ mode }: { mode: Mode }) {
+export default function ModeSwitch({ mode, dark }: { mode: Mode; dark?: boolean }) {
   const option = (value: Mode, href: string, label: string) => (
     <Link
       href={href}
@@ -20,7 +20,7 @@ export default function ModeSwitch({ mode }: { mode: Mode }) {
   );
 
   return (
-    <nav className={s.switch} aria-label="View">
+    <nav className={`${s.switch} ${dark ? s.dark : ""}`} aria-label="View">
       {option("agent", "/agent/", "✦ Assistant")}
       {option("manual", "/", "Dashboard")}
     </nav>

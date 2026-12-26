@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
+import s from "./sarvam.module.scss";
 
 type Props = {
   disabled?: boolean;
+  /** Icon only, for the message bar. */
+  compact?: boolean;
   onClip: (audio: Blob) => void;
   onError: (message: string) => void;
 };
 
 /** Press to record, press again to send; stops itself before Saaras' 30 second limit. */
-export default function MicButton({ disabled, onClip, onError }: Props) {
+export default function MicButton({ disabled, compact, onClip, onError }: Props) {
   const [recording, setRecording] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -58,11 +62,15 @@ export default function MicButton({ disabled, onClip, onError }: Props) {
       size="sm"
       variant="ghost"
       type="button"
+      className={`${compact ? s.micRound : ""} ${recording ? s.recording : ""}`}
       disabled={disabled && !recording}
       aria-pressed={recording}
+      aria-label={recording ? "Stop recording" : "Speak"}
+      title={recording ? "Stop recording" : "Speak"}
       onClick={() => (recording ? stop() : void start())}
     >
-      {recording ? "■ Stop" : "🎙 Speak"}
+      <Icon name={recording ? "stop" : "mic"} size={compact ? 18 : 15} />
+      {!compact && (recording ? "Stop" : "Speak")}
     </Button>
   );
 }

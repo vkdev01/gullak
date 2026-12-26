@@ -44,6 +44,12 @@ export default function SpendChart({ data }: { data: Dashboard }) {
         role="img"
         aria-label={`Daily spend, ${money(data.spent)} so far`}
       >
+        <defs>
+          <linearGradient id="spend-bar" x1="0" y1="0" x2="0" y2={HEIGHT} gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="var(--accent-1)" />
+            <stop offset="1" stopColor="var(--accent-4)" />
+          </linearGradient>
+        </defs>
         <line x1="0" x2={points.length} y1={HEIGHT} y2={HEIGHT} className={s.chartBase} vectorEffect="non-scaling-stroke" />
         {points.map((p, i) => {
           if (p.date > today || p.amount === 0) return null;

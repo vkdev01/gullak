@@ -5,25 +5,27 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  background: t.$green;
+  background: t.$brand;
   color: t.$card;
   border-radius: t.$radius-sm;
-  padding: 9px 15px;
+  padding: 10px 17px;
   font-size: 13px;
-  font-weight: 500;
-  transition: background 120ms;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -8px rgba(15, 118, 107, 0.7);
+  transition: transform 120ms, box-shadow 120ms, filter 120ms;
 
-  &:hover:not(:disabled) { background: t.$green-ink; }
-  &:disabled { opacity: 0.55; cursor: default; }
+  &:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+  &:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
 }
 
 .ghost {
   background: t.$card;
   border: 1px solid t.$line;
   color: t.$ink;
+  box-shadow: none;
 
-  &:hover:not(:disabled) { background: t.$sunken; }
+  &:hover:not(:disabled) { border-color: t.$green; color: t.$green; filter: none; }
 }
 
-.sm { padding: 5px 10px; font-size: 12px; }
+.sm { padding: 7px 13px; font-size: 12.5px; }
 .block { width: 100%; }

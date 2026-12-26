@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'tokens' as t;
 @use 'mixins' as m;
 
@@ -19,55 +20,109 @@
   .span8, .span4, .span12, .span6 { grid-column: 1 / -1; }
 }
 
+/* ---------- stat tiles ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+
+  @include m.mq(lg) { grid-template-columns: repeat(2, 1fr); }
+  @include m.mq(sm) { gap: 10px; }
+}
+
+.tile {
+  @include m.card;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  transition: transform 140ms, box-shadow 140ms;
+
+  &:hover { transform: translateY(-2px); box-shadow: t.$shadow-lift; }
+  @include m.mq(sm) { padding: 12px; gap: 9px; }
+}
+
+.tileIcon { display: inline-flex; padding: 10px; border-radius: 12px; @include m.mq(sm) { padding: 7px; } }
+
+.tileText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  small { font-size: 12px; color: t.$dim; }
+  b { @include m.figure-lg; font-size: 19px; @include m.mq(sm) { font-size: 16px; } }
+}
+
+.toneTeal .tileIcon { background: rgba(list.nth(t.$accents, 1), 0.12); color: list.nth(t.$accents, 1); }
+.toneViolet .tileIcon { background: rgba(list.nth(t.$accents, 2), 0.12); color: list.nth(t.$accents, 2); }
+.toneCoral .tileIcon { background: rgba(list.nth(t.$accents, 3), 0.14); color: list.nth(t.$accents, 3); }
+.toneAmber .tileIcon { background: rgba(list.nth(t.$accents, 5), 0.16); color: t.$clay; }
+
 /* ---------- hero ---------- */
 .hero {
-  @include m.card;
-  padding: 20px 22px;
+  padding: 26px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: 32px;
+  gap: 28px;
   align-items: stretch;
+  border-radius: 22px;
+  color: t.$on-dark;
+  background: radial-gradient(420px 260px at 58% 0%, rgba(127, 240, 201, 0.22), transparent 70%), t.$deep;
+  box-shadow: t.$shadow-lift;
 
-  @include m.mq(md) { grid-template-columns: 1fr; gap: 18px; }
+  @include m.mq(md) { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
 }
 
 .heroMain { display: flex; flex-direction: column; min-width: 0; }
 
-.heroLabel { @include m.kicker; }
+.heroLabel { @include m.kicker; color: t.$mint; }
 
 .heroValue {
   @include m.figure-lg;
-  font-size: 46px;
+  font-size: 56px;
+  font-weight: 800;
   line-height: 1.05;
   margin-top: 8px;
 
-  &.neg { color: t.$clay; }
-  @include m.mq(md) { font-size: 36px; }
+  &.neg { color: t.$butter; }
+  @include m.mq(md) { font-size: 40px; }
 }
 
 .heroSub {
   font-size: 13px;
-  color: t.$dim;
+  color: t.$on-dark-dim;
   margin-top: 6px;
+
+  a { color: t.$mint; text-decoration: underline; }
 }
 
-.heroPace { margin-top: auto; padding-top: 18px; }
+.heroPace {
+  margin-top: auto;
+  padding-top: 18px;
+
+  .pace { background: t.$glass-line; height: 9px; border-radius: 5px; }
+  .paceFill { background: t.$mint; border-radius: 5px; }
+  .paceAhead { background: t.$butter; }
+  .paceMark { background: t.$on-dark; opacity: 0.9; height: 15px; }
+}
 
 .heroPaceText {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
-  color: t.$dim;
-  margin-top: 6px;
+  color: t.$on-dark-dim;
+  margin-top: 8px;
   white-space: nowrap;
 }
 
 /* the arithmetic behind the hero, always visible */
 .calc {
   margin: 0;
-  padding-left: 22px;
-  border-left: 1px solid t.$line;
+  padding: 10px 16px;
+  border: 1px solid t.$glass-line;
+  border-radius: t.$radius;
+  background: t.$glass;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -78,26 +133,27 @@
     justify-content: space-between;
     gap: 12px;
     padding: 5px 0;
-    border-bottom: 1px solid t.$line-soft;
+    border-bottom: 1px solid t.$glass-line;
   }
 
-  dt { color: t.$ink2; }
-  dd { margin: 0; color: t.$ink; }
-
-  @include m.mq(md) { padding-left: 0; border-left: 0; border-top: 1px solid t.$line; padding-top: 10px; }
+  dt { color: t.$on-dark-dim; }
+  dd { margin: 0; }
 }
 
 .calcTotal {
   border-bottom: 0 !important;
-  border-top: 1px solid t.$ink;
+  border-top: 1px solid t.$mint;
   margin-top: 2px;
-  font-weight: 600;
+  font-weight: 700;
+
+  dt { color: t.$on-dark !important; }
+  dd { color: t.$mint; }
 }
 
 /* a derived number that opens to its rows: dotted until hovered */
 .calcLink {
-  border-bottom: 1px dotted t.$dim;
-  &:hover { color: t.$green; border-bottom: 1px solid t.$green; }
+  border-bottom: 1px dotted t.$on-dark-dim;
+  &:hover { color: t.$mint; border-bottom: 1px solid t.$mint; }
 }
 
 /* ---------- section heads ---------- */
@@ -105,18 +161,18 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 
-  h2 { font-size: 14px; }
+  h2 { font-size: 15px; font-weight: 700; }
   a, span { font-size: 12px; color: t.$dim; }
   a:hover { color: t.$green; }
 }
 
 /* ---------- chart ---------- */
-.chart { width: 100%; height: 140px; display: block; }
+.chart { width: 100%; height: 160px; display: block; }
 
 .chartBase { stroke: t.$line; stroke-width: 1; }
-.barDay { fill: t.$green; }
+.barDay { fill: url(#spend-bar); }
 .barClipped { fill: t.$clay; }
 .barHit { cursor: pointer; }
 .barHitArea { fill: transparent; }
@@ -137,6 +193,40 @@
 }
 
 /* ---------- where it went ---------- */
+.whereBody {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+
+  @include m.mq(lg) { grid-template-columns: 1fr; justify-items: center; }
+
+  .where { width: 100%; }
+}
+
+.donut {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: t.$card;
+  }
+
+  small { font-size: 11px; color: t.$dim; }
+  b { @include m.figure-lg; font-size: 19px; }
+}
+
 .where {
   list-style: none;
   margin: 0;
@@ -144,14 +234,18 @@
 
   li { border-bottom: 1px solid t.$line-soft; &:last-child { border-bottom: 0; } }
 
+  @for $n from 1 through list.length(t.$accents) {
+    li:nth-child(#{$n}) .whereBar i { background: list.nth(t.$accents, $n); }
+  }
+
   a {
     display: grid;
-    grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) 44px 96px;
+    grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) 44px 92px;
     gap: 12px;
     align-items: center;
-    padding: 6px 4px;
+    padding: 7px 4px;
     font-size: 13px;
-    border-radius: 4px;
+    border-radius: 6px;
 
     &:hover { background: t.$hover; }
     @include m.mq(sm) { grid-template-columns: minmax(0, 1fr) 40px 86px; }
@@ -163,14 +257,13 @@
 .whereBar {
   height: 8px;
   background: t.$sunken;
-  border-radius: 2px;
+  border-radius: 4px;
   overflow: hidden;
 
-  i { display: block; height: 100%; background: t.$green; border-radius: 2px; }
+  i { display: block; height: 100%; border-radius: 4px; }
   @include m.mq(sm) { display: none; }
 }
 
-.whereNone { background: t.$butter !important; }
 .whereShare { font-size: 12px; color: t.$dim; text-align: right; }
 .whereAmount { text-align: right; }
 
@@ -185,9 +278,8 @@
 /* ---------- setup ---------- */
 .setup {
   @include m.card;
-  padding: 14px 18px;
-  margin-bottom: 14px;
-  box-shadow: inset 3px 0 0 t.$green;
+  padding: 16px 18px;
+  box-shadow: inset 3px 0 0 t.$green, t.$shadow;
 }
 
 .setupHead {

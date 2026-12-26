@@ -6,6 +6,7 @@ import MicButton from "@/components/sarvam/MicButton";
 import SarvamKey from "@/components/sarvam/SarvamKey";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
 import Select from "@/components/ui/Select";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
 import { api, type Account, type Category, type Txn } from "@/lib/api";
@@ -92,7 +93,8 @@ export default function SmartAdd({ accounts, categories, preferredAccountId, onA
     return (
       <p className={s.hint}>
         <button type="button" className={s.link} onClick={() => setOpen(true)}>
-          🎙 Speak or type several spends in any language
+          <Icon name="mic" size={14} />
+          Speak or type several spends in any language
         </button>
       </p>
     );
