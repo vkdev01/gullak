@@ -90,11 +90,16 @@ export async function speak(apiKey: string, text: string, language: string): Pro
   return `data:audio/wav;base64,${json.audios[0]}`;
 }
 
+export async function identify(
+  apiKey: string,
+  text: string,
+): Promise<{ language_code: string | null; script_code: string | null }> {
+  return post(apiKey, "/text-lid", { input: text.slice(0, 1000) });
+}
+
 /** The language to read a text in, limited to the ones Bulbul speaks. */
 export async function spokenLanguage(apiKey: string, text: string): Promise<string> {
-  const { language_code } = await post<{ language_code: string | null }>(apiKey, "/text-lid", {
-    input: text.slice(0, 1000),
-  });
+  const { language_code } = await identify(apiKey, text);
   return LANGUAGES.some((l) => l.code === language_code) ? (language_code as string) : "en-IN";
 }
 

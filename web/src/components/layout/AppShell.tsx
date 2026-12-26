@@ -7,6 +7,7 @@ import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from "@headlessu
 import { api, isDemoMode, setToken } from "@/lib/api";
 import { navGroups, site } from "@/config/site";
 import CommandPalette from "./CommandPalette";
+import ModeSwitch, { MODE_STORAGE } from "./ModeSwitch";
 import s from "./AppShell.module.scss";
 
 const trim = (path: string) => (path.length > 1 ? path.replace(/\/$/, "") : path);
@@ -58,6 +59,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [palette, setPalette] = useState(false);
   const [me, setMe] = useState<Me>(null);
   const signedOut = pathname === "/login";
+  const router = useRouter();
+  const assistant = pathname === "/agent";
+
+  // only when the app is first opened, so the Dashboard link keeps working afterwards
+  useEffect(() => {
+    if (pathname === "/" && localStorage.getItem(MODE_STORAGE) !== "manual") router.replace("/agent/");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (signedOut) return;
@@ -75,7 +84,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  if (signedOut) return <>{children}</>;
+  if (signedOut || assistant) return <>{children}</>;
 
   const links = navGroups.flatMap((g) => g.items);
 
@@ -85,6 +94,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className={s.mark}>
           <i>G</i> {site.name}
         </Link>
+        <ModeSwitch mode="manual" />
         <button type="button" className={s.jumpBtn} onClick={() => setPalette(true)}>
           <span>Jump to…</span>
           <kbd>⌘K</kbd>
@@ -111,8 +121,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <header className={s.top}>
         <Link href="/" className={s.mark}>
-          <i>G</i> {site.name}
+          <i>G</i> <span className={s.markName}>{site.name}</span>
         </Link>
+        <ModeSwitch mode="manual" />
         <nav className={s.topNav} aria-label="Main">
           {links.map((item) => (
             <Link key={item.href} href={item.href} className={trim(item.href) === pathname ? s.on : undefined}>

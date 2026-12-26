@@ -666,12 +666,14 @@ export const demo = {
       for (let k = 0; k < n; k++) {
         const [name, cat, weight, [lo, hi]] = MERCHANTS[Math.floor(Math.random() * MERCHANTS.length)];
         if (Math.random() * 10 > weight + 5) continue;
-        const acct = Math.random() < 0.55 ? bank : Math.random() < 0.7 ? card : cash;
+        const amount = rndMoney(lo, hi);
+        // only small spends go to cash, so the demo cash balance stays believable
+        const acct = amount <= 30_000 && Math.random() < 0.5 ? cash : Math.random() < 0.6 ? bank : card;
         d.transactions.push({
           id: uid(),
           account_id: acct.id,
           direction: "debit",
-          amount: rndMoney(lo, hi),
+          amount,
           occurred_at: day,
           merchant: name,
           category_id: byName.get(cat) ?? null,

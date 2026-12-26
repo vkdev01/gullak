@@ -18,7 +18,7 @@ globalThis.window = {
 };
 
 const { demo } = require("../.probe/api/demo.js");
-const { askGullak } = require("../.probe/sarvam/ask.js");
+const { createAgent } = require("../.probe/sarvam/agent.js");
 const { parseSpoken, suggestCategories } = require("../.probe/sarvam/capture.js");
 const { buildNudges } = require("../.probe/sarvam/nudges.js");
 const { translate } = require("../.probe/sarvam/client.js");
@@ -26,6 +26,7 @@ const { translate } = require("../.probe/sarvam/client.js");
 const sent = [];
 let replies = [];
 globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/text-lid")) return { ok: true, status: 200, json: async () => ({ language_code: "en-IN", script_code: "Latn" }) };
   sent.push({ url, body: JSON.parse(init.body) });
   const next = replies.shift();
   return { ok: next.status === undefined, status: next.status ?? 200, json: async () => next };
@@ -34,23 +35,64 @@ const says = (content, tool_calls) => ({ choices: [{ message: { content, tool_ca
 const calls = (name, args = {}) => [{ id: name, type: "function", function: { name, arguments: JSON.stringify(args) } }];
 
 demo.seedDemo();
-const reader = {
-  dashboard: async () => demo.dashboard(),
-  household: async () => demo.household(),
-  budgetStatus: async () => demo.budgetStatus(),
-  categories: async () => demo.categories(),
-  group: async (by, start, end) => demo.group(by, start, end),
-};
+// the agent takes the app's own client, which is async
+const ledger = new Proxy({}, { get: (_, name) => async (...args) => (name === "budgets" ? demo.budgets() : demo[name](...args)) });
 
 replies = [
   says(null, calls("get_spending", { group_by: "merchant", period: "last_period" })),
   says("Swiggy."),
 ];
-const answer = await askGullak("k", "where did it go?", reader);
+const agent = createAgent("k", ledger);
+const answer = await agent.send("where did it go?");
 assert.equal(answer.text, "Swiggy.");
-assert.deepEqual(answer.lookups, ["get_spending"]);
+assert.equal(answer.cards.length, 1);
 const toolResult = JSON.parse(sent[1].body.messages.at(-1).content);
 assert.ok(toolResult.total > 0 && toolResult.to < demo.dashboard().period_start);
+
+// a change waits for confirmation
+const rows = () => demo.transactions({ limit: 100000 }).length;
+const count = rows();
+const spend = { amount: 380, direction: "debit", merchant: "Swiggy", date: "2026-01-02" };
+replies = [says(null, calls("add_entries", { entries: [spend] }))];
+const proposed = await agent.send("swiggy 380");
+assert.equal(proposed.actions.length, 1);
+assert.equal(rows(), count);
+replies = [says("Added.")];
+const { outcomes, turn } = await agent.confirm();
+assert.equal(rows(), count + 1);
+assert.equal(turn.text, "Added.");
+await outcomes[0].undo();
+assert.equal(rows(), count);
+
+// moving on without confirming changes nothing and keeps the history valid
+replies = [says(null, calls("add_entries", { entries: [spend] }))];
+await agent.send("swiggy 380");
+replies = [says("Fine.")];
+await agent.send("never mind");
+assert.equal(rows(), count);
+const wire = sent.at(-1).body.messages;
+for (const m of wire) {
+  for (const call of m.tool_calls ?? []) assert.ok(wire.some((r) => r.tool_call_id === call.id));
+}
+
+// refs the model made up are refused, real ones can be deleted
+replies = [says(null, calls("delete_entries", { refs: ["e999"] })), says("Which one?")];
+assert.equal((await agent.send("delete it")).actions.length, 0);
+replies = [says(null, calls("search_entries", { query: "Rent" })), says(null, calls("delete_entries", { refs: ["e2"] }))];
+const doomed = await agent.send("delete a rent entry");
+assert.equal(doomed.actions[0].danger, true);
+replies = [says("Gone.")];
+await agent.confirm();
+assert.equal(rows(), count - 1);
+
+replies = [says(null, calls("set_budget", { category: "Dining", amount: 8000 }))];
+await agent.send("dining budget 8000");
+replies = [says("Set.")];
+await agent.confirm();
+assert.equal(demo.budgets()[0].amount, 800000);
+
+replies = [says(null, calls("create_goal", { name: "Goa", target: -1 })), says("How much?")];
+assert.equal((await agent.send("goa goal")).actions.length, 0);
 
 const categories = demo.categories().filter((c) => c.parent_id);
 const dining = categories.find((c) => c.name === "Dining").id;
@@ -86,8 +128,8 @@ assert.deepEqual(
 );
 
 const account = demo.accounts()[0].id;
-const proposed = demo.createTransaction({ account_id: account, amount: 100, merchant: "Kirana", needs_review: true });
-assert.ok(demo.review().some((r) => r.id === proposed.id));
+const flagged = demo.createTransaction({ account_id: account, amount: 100, merchant: "Kirana", needs_review: true });
+assert.ok(demo.review().some((r) => r.id === flagged.id));
 
 assert.ok(buildNudges(demo.dashboard(), demo.group("merchant")).length > 0);
 

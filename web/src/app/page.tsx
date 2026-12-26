@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useDashboard } from "@/hooks/useDashboard";
 import { isDemoMode, resetDemoData } from "@/lib/api";
-import AskGullak from "@/components/dashboard/AskGullak";
+import AskBar from "@/components/dashboard/AskBar";
 import BudgetStrip from "@/components/dashboard/BudgetStrip";
 import DueSoon from "@/components/dashboard/DueSoon";
 import GoalsRail from "@/components/dashboard/GoalsRail";
@@ -101,19 +101,13 @@ export default function DashboardPage() {
         </p>
       )}
 
+      <AskBar />
+
       <SetupChecklist data={dashboard} />
 
       <div className={s.grid}>
         <div className={s.span12}>
           <HeroCard data={dashboard} />
-        </div>
-
-        <div className={s.span12}>
-          <AskGullak />
-        </div>
-
-        <div className={s.span12}>
-          <Nudges data={dashboard} />
         </div>
 
         <div className={s.span8}>
@@ -130,6 +124,10 @@ export default function DashboardPage() {
 
         <div className={s.span12}>
           <BudgetStrip data={dashboard} />
+        </div>
+
+        <div className={s.span12}>
+          <Nudges data={dashboard} />
         </div>
 
         <div className={s.span12}>

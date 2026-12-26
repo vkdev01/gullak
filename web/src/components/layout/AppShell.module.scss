@@ -119,14 +119,19 @@
 
   @include m.mq(md) {
     position: sticky; top: 0; z-index: 40;
-    display: flex; align-items: center; gap: 12px;
-    height: t.$bar; padding: 0 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
+    min-height: t.$bar; padding: 8px 12px;
     background: t.$paper; border-bottom: 1px solid t.$line;
   }
 }
 
+.markName {
+  @include m.mq(sm) { display: none; }
+}
+
 .topNav {
-  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0;
+  order: 1; flex-basis: 100%;
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0;
   &::-webkit-scrollbar { display: none; }
 
   a {

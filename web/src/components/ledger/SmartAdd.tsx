@@ -28,6 +28,7 @@ export default function SmartAdd({ accounts, categories, preferredAccountId, onA
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [added, setAdded] = useState<Txn[]>([]);
+  const [open, setOpen] = useState(false);
   const spending = accounts.filter((a) => a.kind !== "investment");
   const accountId = chosen || preferredAccountId || spending[0]?.id || accounts[0]?.id || "";
 
@@ -86,6 +87,16 @@ export default function SmartAdd({ accounts, categories, preferredAccountId, onA
   }
 
   const nameOf = (id: string | null) => categories.find((c) => c.id === id)?.name ?? "uncategorised";
+
+  if (!open) {
+    return (
+      <p className={s.hint}>
+        <button type="button" className={s.link} onClick={() => setOpen(true)}>
+          🎙 Speak or type several spends in any language
+        </button>
+      </p>
+    );
+  }
 
   return (
     <section className={s.panel}>
