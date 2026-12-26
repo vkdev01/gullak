@@ -23,6 +23,8 @@ the web app and API described below. It did not use any AI model.
 
 The agent only proposes. Nothing it adds or categorises is final until you confirm it in Review.
 
+[Recording of the first version of Ask Gullak](docs/demo/ask-gullak.mp4)
+
 ### Try it
 
 1. Open the [live demo](https://vkdev01.github.io/gullak/), go to **Ledger** and load demo data.
