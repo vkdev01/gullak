@@ -32,7 +32,7 @@ The agent only proposes. Nothing it adds, changes or deletes happens until you c
 ### Try it
 
 1. Open the [live demo](https://vkdev01.github.io/gullak/) and click **Load demo data**.
-2. Paste your [Sarvam API key](https://indus.sarvam.ai/key-management).
+2. Open **Settings** and paste your [Sarvam API key](https://indus.sarvam.ai/key-management).
 3. Try `Where did my money go this month?`, then `Aaj Swiggy pe 380 aur auto ko 90` and confirm.
 4. Try `Food ke liye 8000 ka budget banao`, `Start a Goa trip goal of 50000`, or speak.
 5. Switch to **Dashboard** and change the nudges to your language.

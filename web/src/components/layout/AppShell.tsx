@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from "@headlessui/react";
 import { api, isDemoMode, setToken } from "@/lib/api";
 import { navGroups, site } from "@/config/site";
+import SettingsDialog, { openSettings } from "@/components/settings/SettingsDialog";
 import Icon from "@/components/ui/Icon";
 import CommandPalette from "./CommandPalette";
 import ModeSwitch, { MODE_STORAGE } from "./ModeSwitch";
@@ -32,6 +33,11 @@ function AccountMenu({ me, compact = false }: { me: Me; compact?: boolean }) {
         )}
       </MenuButton>
       <MenuItems anchor={compact ? "bottom end" : "top start"} transition className={s.menu}>
+        <MenuItem>
+          <button type="button" onClick={openSettings}>
+            Settings
+          </button>
+        </MenuItem>
         <MenuItem>
           <Link href="/accounts/">Accounts &amp; net worth</Link>
         </MenuItem>
@@ -85,7 +91,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  if (signedOut || assistant) return <>{children}</>;
+  if (signedOut) return <>{children}</>;
+  if (assistant) {
+    return (
+      <>
+        {children}
+        <SettingsDialog />
+      </>
+    );
+  }
 
   const links = navGroups.flatMap((g) => g.items);
 
@@ -118,6 +132,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ))}
         </nav>
+        <button type="button" className={s.settingsBtn} onClick={openSettings}>
+          <Icon name="settings" size={17} />
+          Settings
+        </button>
         <AccountMenu me={me} />
       </aside>
 
@@ -138,6 +156,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className={s.content}>{children}</div>
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      <SettingsDialog />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { setToken } from "@/lib/api";
+import { openSettings } from "@/components/settings/SettingsDialog";
 import { ledgerHref } from "@/lib/links";
 import { navGroups } from "@/config/site";
 import s from "./CommandPalette.module.scss";
@@ -27,6 +28,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     const base: Command[] = [
       ...navGroups.flatMap((g) => g.items.map((item) => ({ id: item.href, label: item.label, hint: "Go to", run: go(item.href) }))),
       { id: "add", label: "Add a transaction", hint: "Action", run: go("/ledger/?add=1") },
+      { id: "settings", label: "Settings and assistant key", hint: "Action", run: openSettings },
       { id: "review", label: "Rows that need a look", hint: "Ledger", run: go(ledgerHref({ view: "review" })) },
       { id: "uncat", label: "Uncategorised rows", hint: "Ledger", run: go(ledgerHref({ view: "uncategorised" })) },
       { id: "income", label: "Money in this month", hint: "Ledger", run: go(ledgerHref({ direction: "credit" })) },

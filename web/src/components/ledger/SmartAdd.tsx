@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import KeyPrompt from "@/components/sarvam/KeyPrompt";
 import MicButton from "@/components/sarvam/MicButton";
-import SarvamKey from "@/components/sarvam/SarvamKey";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
@@ -106,7 +106,7 @@ export default function SmartAdd({ accounts, categories, preferredAccountId, onA
       <p className={s.hint}>
         Saaras hears it, Sarvam 105B splits it into entries, and you confirm them in Review.
       </p>
-      <SarvamKey />
+      <KeyPrompt />
       {apiKey && (
         <form className={s.row} onSubmit={submit}>
           <input

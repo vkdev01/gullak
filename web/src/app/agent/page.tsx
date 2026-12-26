@@ -7,7 +7,7 @@ import GlancePanel from "@/components/agent/GlancePanel";
 import s from "@/components/agent/agent.module.scss";
 import ModeSwitch from "@/components/layout/ModeSwitch";
 import MicButton from "@/components/sarvam/MicButton";
-import SarvamKey from "@/components/sarvam/SarvamKey";
+import { openSettings } from "@/components/settings/SettingsDialog";
 import Button from "@/components/ui/Button";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import { useAgent, ASK_STORAGE } from "@/hooks/useAgent";
@@ -108,11 +108,16 @@ export default function AgentPage() {
           <i>G</i> Gullak
         </Link>
         <ModeSwitch mode="agent" dark />
-        {chat.messages.length > 0 && (
-          <button type="button" className={s.newChat} onClick={chat.reset} disabled={busy}>
-            New chat
+        <div className={s.topActions}>
+          {chat.messages.length > 0 && (
+            <button type="button" className={s.newChat} onClick={chat.reset} disabled={busy}>
+              New chat
+            </button>
+          )}
+          <button type="button" className={s.gear} onClick={openSettings} aria-label="Settings" title="Settings">
+            <Icon name="settings" />
           </button>
-        )}
+        </div>
       </header>
 
       <div className={s.body}>
@@ -198,13 +203,16 @@ export default function AgentPage() {
             {!apiKey && (
               <div className={s.keyCard}>
                 <p>
-                  Add your Sarvam API key to chat. It stays in this browser; messages go to Sarvam. No key? Use the{" "}
+                  Add your Sarvam API key to start chatting. No key? Use the{" "}
                   <Link href="/" onClick={() => localStorage.setItem("gullak.mode", "manual")}>
                     dashboard
                   </Link>
                   .
                 </p>
-                <SarvamKey />
+                <Button size="sm" type="button" onClick={openSettings}>
+                  <Icon name="settings" size={15} />
+                  Open Settings
+                </Button>
               </div>
             )}
             {notice && <p className={s.error}>{notice}</p>}
@@ -257,7 +265,6 @@ export default function AgentPage() {
                 <Icon name="send" />
               </button>
             </form>
-            {apiKey && <SarvamKey />}
           </footer>
         </div>
         {overview && !empty && <GlancePanel data={overview} categories={categories} />}

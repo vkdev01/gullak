@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import SarvamKey from "@/components/sarvam/SarvamKey";
+import KeyPrompt from "@/components/sarvam/KeyPrompt";
 import SpeakButton from "@/components/sarvam/SpeakButton";
 import s from "@/components/sarvam/sarvam.module.scss";
 import Select from "@/components/ui/Select";
@@ -62,12 +62,7 @@ export default function Nudges({ data }: { data: Dashboard }) {
           options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
         />
       </div>
-      {language !== "en-IN" && !apiKey && (
-        <>
-          <p className={s.hint}>Add your Sarvam key to translate these and hear them.</p>
-          <SarvamKey />
-        </>
-      )}
+      {language !== "en-IN" && <KeyPrompt />}
       {error && <p className={s.error}>{error}</p>}
       <ul className={s.list}>
         {lines.map((line) => (

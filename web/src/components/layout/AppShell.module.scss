@@ -64,6 +64,12 @@
   }
 }
 
+.settingsBtn {
+  display: flex; align-items: center; gap: 10px; margin-top: -8px; padding: 8px 10px;
+  border-radius: t.$radius-sm; font-size: 13.5px; color: t.$on-dark-dim; text-align: left;
+  &:hover { background: t.$glass; color: t.$on-dark; }
+}
+
 .groupLabel { @include m.kicker; padding: 0 10px 4px; color: t.$on-dark-dim; opacity: 0.75; }
 
 /* ---------- account ---------- */
