@@ -7,6 +7,22 @@ you are on track.
 **Live demo:** https://vkdev01.github.io/gullak/ — the Next.js app exported as static files and
 running entirely in your browser (no server, no signup).
 
+## Sarvam Year-End Hackathon (Save More Money)
+
+**Built before the hackathon (November 2026):** the ledger, CSV statement import, budgets, goals and
+the web app and API described below. It did not use any AI model.
+
+**Built during the hackathon, with Sarvam:**
+
+- **Ask Gullak** — ask about your money in your own language. Gullak computes the figures from your
+  ledger and Sarvam 105B (`sarvam-105b-conversations`) explains them in the language you asked.
+  [Recording](docs/demo/ask-gullak.mp4) · [code](web/src/lib/sarvam.ts)
+
+**Try it:** open the live demo, go to **Ledger → Load demo data**, return to the **Dashboard**, paste
+your [Sarvam API key](https://indus.sarvam.ai/key-management) into *Ask Gullak* and ask a question.
+The key stays in your browser and is sent only to `api.sarvam.ai`, along with your question and a
+summary of the current period.
+
 ## Layout
 
 ```
