@@ -8,6 +8,7 @@ import { buildNudges } from "@gullak/core/sarvam/nudges";
 import { storage } from "@gullak/core/storage";
 
 import { Card, Choice, SectionHead } from "@/components/money/ui";
+import SpeakButton from "@/components/sarvam/SpeakButton";
 import { theme } from "@/theme";
 
 const LANGUAGE_STORAGE = "gullak.nudge_language";
@@ -65,9 +66,10 @@ export default function Nudges({ data }: { data: Dashboard }) {
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.list}>
         {lines.map((line) => (
-          <Text key={line} style={styles.item}>
-            {line}
-          </Text>
+          <View key={line} style={styles.row}>
+            <Text style={styles.item}>{line}</Text>
+            {apiKey ? <SpeakButton apiKey={apiKey} text={line} language={language} /> : null}
+          </View>
         ))}
       </View>
     </Card>
@@ -78,5 +80,6 @@ const styles = StyleSheet.create({
   hint: { marginTop: 8, fontSize: 12, color: theme.dim },
   error: { marginTop: 8, fontSize: 12, color: theme.danger },
   list: { marginTop: 10, gap: 8 },
+  row: { gap: 4 },
   item: { fontSize: 14, color: theme.ink2 },
 });

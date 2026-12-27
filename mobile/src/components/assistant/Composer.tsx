@@ -1,20 +1,24 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import MicButton from "@/components/sarvam/MicButton";
 import ModelPicker from "@/components/assistant/ModelPicker";
+import type { AudioClip } from "@gullak/core/sarvam/client";
 import { theme } from "@/theme";
 
 type Props = {
   value: string;
   onChangeText: (text: string) => void;
   onSend: () => void;
+  onClip: (clip: AudioClip) => void;
+  onError: (message: string) => void;
   busy: boolean;
   ready: boolean;
   model: string;
   onModel: (id: string) => void;
 };
 
-/** The message bar: model picker, text field, Send. Voice arrives in Phase 3. */
-export default function Composer({ value, onChangeText, onSend, busy, ready, model, onModel }: Props) {
+/** The message bar: model picker, text field, Speak, Send. */
+export default function Composer({ value, onChangeText, onSend, onClip, onError, busy, ready, model, onModel }: Props) {
   const canSend = ready && !busy && Boolean(value.trim());
 
   return (
@@ -35,6 +39,7 @@ export default function Composer({ value, onChangeText, onSend, busy, ready, mod
           onSubmitEditing={onSend}
           accessibilityLabel="Message Gullak"
         />
+        <MicButton disabled={busy || !ready} onClip={onClip} onError={onError} />
         <Pressable
           style={[styles.send, !canSend && styles.sendOff]}
           onPress={onSend}

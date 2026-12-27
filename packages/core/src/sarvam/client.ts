@@ -77,11 +77,19 @@ export async function chat(
   return message;
 }
 
+/** A recorded clip: a browser Blob, or the { uri, name, type } descriptor React Native uploads. */
+export type AudioClip = Blob | { uri: string; name: string; type: string };
+
 /** Saaras. REST accepts clips up to 30 seconds. */
-export async function transcribe(apiKey: string, audio: Blob, mode: "transcribe" | "codemix"): Promise<string> {
+export async function transcribe(apiKey: string, audio: AudioClip, mode: "transcribe" | "codemix"): Promise<string> {
   const form = new FormData();
-  const extension = audio.type.split("/")[1] || "webm";
-  form.append("file", audio, `clip.${extension}`);
+  if (typeof Blob !== "undefined" && audio instanceof Blob) {
+    const extension = audio.type.split("/")[1] || "webm";
+    form.append("file", audio, `clip.${extension}`);
+  } else {
+    // React Native's FormData streams the file from its uri.
+    form.append("file", audio as unknown as Blob);
+  }
   form.append("model", "saaras:v4");
   form.append("mode", mode);
   form.append("language_code", "unknown");

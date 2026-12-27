@@ -4,12 +4,17 @@ import type { Message } from "@gullak/core/hooks/useAgent";
 
 import CardTable from "@/components/assistant/CardTable";
 import RichText from "@/components/assistant/RichText";
+import SpeakButton from "@/components/sarvam/SpeakButton";
 import { theme } from "@/theme";
+
+/** The spoken text drops the markdown the reply is written in. */
+const plainText = (text: string) => text.replace(/\*\*/g, "").replace(/^\s*[-*]\s+/gm, "");
 
 export type Reply = Extract<Message, { role: "gullak" }>;
 
 type Props = {
   message: Reply;
+  apiKey?: string;
   busy: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -22,7 +27,7 @@ const SETTLED: Partial<Record<NonNullable<Reply["state"]>, string>> = {
   undone: "Undone",
 };
 
-export default function AgentReply({ message, busy, onConfirm, onCancel, onUndo }: Props) {
+export default function AgentReply({ message, apiKey, busy, onConfirm, onCancel, onUndo }: Props) {
   const { text, cards, actions, state, outcomes } = message;
   const danger = actions.some((a) => a.danger);
   const canUndo = state === "done" && Boolean(outcomes?.some((o) => o.undo));
@@ -34,6 +39,7 @@ export default function AgentReply({ message, busy, onConfirm, onCancel, onUndo 
         <CardTable key={i} card={card} />
       ))}
       {text ? <RichText text={text} /> : null}
+      {text && apiKey ? <SpeakButton key={text} apiKey={apiKey} text={plainText(text)} /> : null}
 
       {actions.length > 0 ? (
         <View style={[styles.action, danger && styles.actionDanger]}>

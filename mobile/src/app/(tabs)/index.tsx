@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAgent, type Message } from "@gullak/core/hooks/useAgent";
 import { useChatModel } from "@gullak/core/hooks/useChatModel";
 import { useSarvamKey } from "@gullak/core/hooks/useSarvamKey";
+import { transcribe, type AudioClip } from "@gullak/core/sarvam/client";
 
 import AgentReply from "@/components/assistant/AgentReply";
 import Composer from "@/components/assistant/Composer";
@@ -35,6 +36,7 @@ export default function AssistantScreen() {
   const { model, saveModel } = useChatModel();
   const chat = useAgent(apiKey);
   const [draft, setDraft] = useState("");
+  const [notice, setNotice] = useState("");
   const end = useRef<ScrollViewInstance>(null);
 
   const busy = Boolean(chat.busy);
@@ -44,6 +46,12 @@ export default function AssistantScreen() {
     if (!text.trim() || !ready || busy) return;
     void chat.send(text);
     setDraft("");
+  }
+
+  function onClip(clip: AudioClip) {
+    if (busy || !ready) return;
+    setNotice("");
+    void chat.send(() => transcribe(apiKey, clip, "codemix"));
   }
 
   function onConfirm(m: Extract<Message, { role: "gullak" }>) {
@@ -119,6 +127,7 @@ export default function AssistantScreen() {
                 </View>
                 <AgentReply
                   message={m}
+                  apiKey={apiKey}
                   busy={busy}
                   onConfirm={() => onConfirm(m)}
                   onCancel={() => chat.cancel(m.id)}
@@ -130,6 +139,12 @@ export default function AssistantScreen() {
 
           {chat.busy ? <Text style={styles.typing}>{chat.busy}</Text> : null}
         </ScrollView>
+
+        {notice ? (
+          <Text style={styles.notice} accessibilityRole="alert">
+            {notice}
+          </Text>
+        ) : null}
 
         {!ready ? (
           <View style={styles.keyCard}>
@@ -148,6 +163,8 @@ export default function AssistantScreen() {
           value={draft}
           onChangeText={setDraft}
           onSend={() => send(draft)}
+          onClip={onClip}
+          onError={setNotice}
           busy={busy}
           ready={ready}
           model={model}
@@ -205,6 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.green,
   },
   mineText: { fontSize: 15, lineHeight: 21, color: theme.card },
+  notice: { marginHorizontal: 16, marginBottom: 6, fontSize: 13, color: theme.danger },
   error: { fontSize: 13, color: theme.danger },
   turn: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   avatar: {
