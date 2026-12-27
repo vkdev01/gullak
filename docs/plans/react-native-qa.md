@@ -7,6 +7,7 @@ the app was typechecked only, because `expo export` runs out of memory there.
 
 - [ ] API running (`make dev`) and reachable from the phone (`http://<lan-ip>:8000/docs` opens)
 - [ ] `EXPO_PUBLIC_API_URL` points at that host
+- [ ] A Gullak account on that API (email + password) to sign in with
 - [ ] A Sarvam key with credits, pasted in Settings
 - [ ] Demo data loaded (web app → Load demo data, same account), or a fresh signup
 
@@ -14,7 +15,8 @@ the app was typechecked only, because `expo export` runs out of memory there.
 
 | # | Do | Expect |
 | --- | --- | --- |
-| 1 | Open the app on a cold start | Tabs Assistant · Dashboard · Ledger · Settings; no white flash after the loader |
+| 1 | Open the app on a cold start | The login screen; wrong password shows the API's message; a right one lands on the tabs |
+| 1b | Kill and reopen after signing in | Straight to the tabs, no login flash |
 | 2 | Settings → paste the key → Save key → kill and reopen | The key is still there ("A key is saved on this device") |
 | 3 | Settings → switch to Deep → reopen | Deep is still selected |
 | 4 | Assistant → "Where did my money go this month?" | A reply with a table of categories from the ledger |

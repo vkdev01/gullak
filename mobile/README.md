@@ -24,7 +24,8 @@ AsyncStorage. Pick **Fast** or **Deep** there too.
 ```
 mobile/src/
 ├── app/                 expo-router routes
-│   ├── _layout.tsx      root stack, hydrates storage before the first screen
+│   ├── _layout.tsx      root stack, hydrates storage, sends a signed-out user to /login
+│   ├── login.tsx        email + password sign in / sign up (api.login, api.signup, setToken)
 │   ├── (tabs)/          Assistant · Dashboard · Ledger · Settings
 │   └── budgets.tsx, goals.tsx, accounts.tsx, income.tsx, savings.tsx, review.tsx, import.tsx
 ├── components/          assistant/ · dashboard/ · ledger/ · money/ · import/ · review/ · sarvam/
