@@ -1,8 +1,19 @@
 # React Native app — port plan
 
-**Status:** planned, not started. **Branch:** `feat/react-native-app`.
+**Status:** Phases 0–4 are built on `feat/react-native-app` and typecheck. Phase 5 (device QA,
+EAS builds) is the only phase open — see `docs/plans/react-native-qa.md` for the 15-minute script.
+**Branch:** `feat/react-native-app`, awaiting review before it merges to `main`.
 **Ends up on main:** main carries the web app, the mobile app and one shared core. The web app
 stays the hackathon submission and its behaviour does not change.
+
+| Phase | State |
+| --- | --- |
+| 0 · shared core + Expo scaffold | done — `7801143` |
+| 1 · assistant screen | done — merged (`0665037`) |
+| 2 · ledger, dashboard and the other screens | done — merged (`db37da1`) |
+| 3 · voice in and out | done — `expo-audio` mic, Bulbul playback |
+| 4 · import and review | done — merged (`82ffb44`) |
+| 5 · device QA, builds | open — script written, no device run yet |
 
 ## Goal
 

@@ -8,12 +8,26 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "ai.gullak.app"
+      "bundleIdentifier": "ai.gullak.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Gullak records a short note so you can add an entry by voice."
+      }
     },
     "android": {
-      "package": "ai.gullak.app"
+      "package": "ai.gullak.app",
+      "permissions": [
+        "RECORD_AUDIO"
+      ]
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Gullak records a short note so you can add an entry by voice."
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }
