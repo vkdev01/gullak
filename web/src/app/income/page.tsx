@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import Button from "@/components/ui/Button";
-import { useMoney } from "@/hooks/useMoney";
-import { money } from "@/lib/format";
-import { flowLink, ledgerHref, spendLink } from "@/lib/links";
+import { useMoney } from "@gullak/core/hooks/useMoney";
+import { money } from "@gullak/core/format";
+import { flowLink, ledgerHref, spendLink } from "@gullak/core/links";
 import s from "@/components/money/money.module.scss";
 
 export default function IncomePage() {

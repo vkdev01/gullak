@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import CategoryPicker from "@/components/ui/CategoryPicker";
-import { money } from "@/lib/format";
-import { ledgerHref } from "@/lib/links";
+import { money } from "@gullak/core/format";
+import { ledgerHref } from "@gullak/core/links";
 import type { Category, Txn } from "@/lib/api";
 import s from "./ledger.module.scss";
 

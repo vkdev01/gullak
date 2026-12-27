@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type Dashboard, type GroupRow } from "@/lib/api";
-import { money } from "@/lib/format";
-import { ledgerHref, spendLink } from "@/lib/links";
+import { money } from "@gullak/core/format";
+import { ledgerHref, spendLink } from "@gullak/core/links";
 import s from "./dashboard.module.scss";
 
 const SHOWN = 7;

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { useGoals } from "@/hooks/useGoals";
-import { money } from "@/lib/format";
+import { useGoals } from "@gullak/core/hooks/useGoals";
+import { money } from "@gullak/core/format";
 import s from "./page.module.scss";
 
 export default function GoalsPage() {

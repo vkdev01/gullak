@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { money, shortDate, toISODate } from "@/lib/format";
-import { ledgerHref, spendLink } from "@/lib/links";
+import { money, shortDate, toISODate } from "@gullak/core/format";
+import { ledgerHref, spendLink } from "@gullak/core/links";
 import type { Dashboard } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

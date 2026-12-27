@@ -5,10 +5,10 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { MODE_STORAGE, type Mode } from "@/components/layout/ModeSwitch";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
-import { useChatModel } from "@/hooks/useChatModel";
-import { useSarvamKey } from "@/hooks/useSarvamKey";
+import { useChatModel } from "@gullak/core/hooks/useChatModel";
+import { useSarvamKey } from "@gullak/core/hooks/useSarvamKey";
 import { isDemoMode, resetDemoData } from "@/lib/api";
-import { CHAT_MODELS, identify } from "@/lib/sarvam/client";
+import { CHAT_MODELS, identify } from "@gullak/core/sarvam/client";
 import s from "./settings.module.scss";
 
 const OPEN = "gullak:settings";

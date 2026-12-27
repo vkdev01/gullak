@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { setToken } from "@/lib/api";
 import { openSettings } from "@/components/settings/SettingsDialog";
-import { ledgerHref } from "@/lib/links";
+import { ledgerHref } from "@gullak/core/links";
 import { navGroups } from "@/config/site";
 import s from "./CommandPalette.module.scss";
 

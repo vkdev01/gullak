@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { money } from "@/lib/format";
+import { money } from "@gullak/core/format";
 import type { Dashboard } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

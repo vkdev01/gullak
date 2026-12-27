@@ -1,8 +1,8 @@
 "use client";
 
-import { useCategories } from "@/hooks/useCategories";
-import { CONFIDENT, unknownRows, useReview } from "@/hooks/useReview";
-import { useSarvamKey } from "@/hooks/useSarvamKey";
+import { useCategories } from "@gullak/core/hooks/useCategories";
+import { CONFIDENT, unknownRows, useReview } from "@gullak/core/hooks/useReview";
+import { useSarvamKey } from "@gullak/core/hooks/useSarvamKey";
 import ReviewQueue from "@/components/review/ReviewQueue";
 import KeyPrompt from "@/components/sarvam/KeyPrompt";
 import sarvam from "@/components/sarvam/sarvam.module.scss";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import type { Dashboard, GroupRow } from "@/lib/api";
-import { money, shortDate } from "@/lib/format";
+import { money, shortDate } from "@gullak/core/format";
 import s from "./glance.module.scss";
 
 /** The ledger at a glance, beside the chat. Refreshes after every turn. */

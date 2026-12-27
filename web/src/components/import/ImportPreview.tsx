@@ -2,7 +2,7 @@
 
 import Button from "@/components/ui/Button";
 import CategoryPicker from "@/components/ui/CategoryPicker";
-import { money, shortDate } from "@/lib/format";
+import { money, shortDate } from "@gullak/core/format";
 import type { Category, ImportPreview as Preview } from "@/lib/api";
 import s from "./import.module.scss";
 

@@ -6,6 +6,22 @@
  */
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import Module from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The probe compiles the shared core next to the demo store; resolve @gullak/core/*
+// to that build, because node cannot run the TypeScript sources.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const coreDir = path.join(here, "..", ".probe", "packages", "core", "src");
+const resolve = Module._resolveFilename;
+Module._resolveFilename = function (request, ...rest) {
+  if (typeof request === "string" && request.startsWith("@gullak/core/")) {
+    return resolve.call(this, path.join(coreDir, request.slice("@gullak/core/".length) + ".js"), ...rest);
+  }
+  return resolve.call(this, request, ...rest);
+};
+
 
 const require = createRequire(import.meta.url);
 const store = new Map();
@@ -17,11 +33,11 @@ globalThis.window = {
   },
 };
 
-const { demo } = require("../.probe/api/demo.js");
-const { createAgent } = require("../.probe/sarvam/agent.js");
-const { parseSpoken, suggestCategories } = require("../.probe/sarvam/capture.js");
-const { buildNudges } = require("../.probe/sarvam/nudges.js");
-const { translate } = require("../.probe/sarvam/client.js");
+const { demo } = require("../.probe/web/src/lib/api/demo.js");
+const { createAgent } = require("../.probe/packages/core/src/sarvam/agent.js");
+const { parseSpoken, suggestCategories } = require("../.probe/packages/core/src/sarvam/capture.js");
+const { buildNudges } = require("../.probe/packages/core/src/sarvam/nudges.js");
+const { translate } = require("../.probe/packages/core/src/sarvam/client.js");
 
 const sent = [];
 let replies = [];

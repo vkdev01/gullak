@@ -3,8 +3,8 @@
 import RichText, { plainText } from "@/components/agent/RichText";
 import SpeakButton from "@/components/sarvam/SpeakButton";
 import Button from "@/components/ui/Button";
-import type { Message } from "@/hooks/useAgent";
-import type { Card } from "@/lib/sarvam/agent";
+import type { Message } from "@gullak/core/hooks/useAgent";
+import type { Card } from "@gullak/core/sarvam/agent";
 import s from "./agent.module.scss";
 
 type Reply = Extract<Message, { role: "gullak" }>;

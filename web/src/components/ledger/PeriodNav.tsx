@@ -1,7 +1,7 @@
 "use client";
 
-import { monthLabelFromKey, shortDate } from "@/lib/format";
-import type { DateRange } from "@/hooks/useLedger";
+import { monthLabelFromKey, shortDate } from "@gullak/core/format";
+import type { DateRange } from "@gullak/core/hooks/useLedger";
 import s from "./ledger.module.scss";
 
 type Props = {

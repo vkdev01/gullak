@@ -5,6 +5,24 @@ on:
   pull_request:
 
 jobs:
+  core:
+    name: core — typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci || npm install
+
+      - name: Typecheck
+        run: npm run typecheck -w @gullak/core
+
   web:
     name: web — typecheck and build
     runs-on: ubuntu-latest
@@ -15,29 +33,42 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
-        working-directory: web
         run: npm ci || npm install
 
       - name: Typecheck
-        working-directory: web
-        run: npm run typecheck
+        run: npm run typecheck -w @gullak/web
 
       - name: Demo store smoke test
-        working-directory: web
-        run: npm run check:demo
+        run: npm run check:demo -w @gullak/web
 
       - name: Sarvam logic test (stubbed network)
-        working-directory: web
-        run: npm run check:sarvam
+        run: npm run check:sarvam -w @gullak/web
 
       - name: Build (static export)
-        working-directory: web
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-        run: npm run build
+        run: npm run build -w @gullak/web
+
+  mobile:
+    name: mobile — typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci || npm install
+
+      - name: Typecheck
+        run: npm run typecheck -w @gullak/mobile
 
   api:
     name: api — tests

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
-import { speak, spokenLanguage } from "@/lib/sarvam/client";
+import { speak, spokenLanguage } from "@gullak/core/sarvam/client";
 import s from "./sarvam.module.scss";
 
 /** Give it key={text} so a new text drops the old audio. */

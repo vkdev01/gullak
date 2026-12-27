@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAccounts } from "@/hooks/useAccounts";
+import { useAccounts } from "@gullak/core/hooks/useAccounts";
 import type { Dashboard } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

@@ -5,11 +5,11 @@ import BudgetCard from "@/components/budgets/BudgetCard";
 import NewBudgetForm from "@/components/budgets/NewBudgetForm";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import { useBudgets } from "@/hooks/useBudgets";
-import { useCategories } from "@/hooks/useCategories";
+import { useBudgets } from "@gullak/core/hooks/useBudgets";
+import { useCategories } from "@gullak/core/hooks/useCategories";
 import type { BudgetStatus, Category } from "@/lib/api";
-import { reservedByBudgets } from "@/lib/budgets";
-import { money, ordinal, parseRupees, shortDate } from "@/lib/format";
+import { reservedByBudgets } from "@gullak/core/budgets";
+import { money, ordinal, parseRupees, shortDate } from "@gullak/core/format";
 import b from "@/components/budgets/budgets.module.scss";
 import s from "./page.module.scss";
 

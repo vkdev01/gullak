@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Gullak",
+    "slug": "gullak",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "gullak",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ai.gullak.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Gullak records a short note so you can add an entry by voice."
+      }
+    },
+    "android": {
+      "package": "ai.gullak.app",
+      "permissions": [
+        "RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Gullak records a short note so you can add an entry by voice."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

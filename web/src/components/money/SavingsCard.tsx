@@ -6,9 +6,9 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import RemoveAccount from "./RemoveAccount";
 import { api, type Account } from "@/lib/api";
-import { ACCOUNT_TYPE_LABEL } from "@/lib/flows";
-import { money, parseRupees, shortDate, todayISO } from "@/lib/format";
-import { ledgerHref } from "@/lib/links";
+import { ACCOUNT_TYPE_LABEL } from "@gullak/core/flows";
+import { money, parseRupees, shortDate, todayISO } from "@gullak/core/format";
+import { ledgerHref } from "@gullak/core/links";
 import s from "./money.module.scss";
 
 type Action = "add" | "contribute" | "withdraw" | "value" | "edit" | null;

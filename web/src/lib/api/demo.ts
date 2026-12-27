@@ -6,13 +6,13 @@
  * It mirrors the FastAPI contract in backend/ — same shapes, same rules —
  * and is deliberately not a substitute for it: no auth, no real isolation.
  */
-import { buildCandidates, dedupeHash, type Mapping } from "../csv";
-import { matchMerchant } from "../merchants";
-import { detectSeries } from "../recurring";
-import { daysBetween, elapsedFraction, periodBounds, periodLabel, previousPeriod, toISO } from "../plan";
-import { budgetScope, categoryScope, paceStatus, projectedSpend, reservedByBudgets } from "../budgets";
-import { flowOf, isInvestment, lookup, type Flow } from "../flows";
-import { normaliseTags } from "../tags";
+import { buildCandidates, dedupeHash, type Mapping } from "@gullak/core/csv";
+import { matchMerchant } from "@gullak/core/merchants";
+import { detectSeries } from "@gullak/core/recurring";
+import { daysBetween, elapsedFraction, periodBounds, periodLabel, previousPeriod, toISO } from "@gullak/core/plan";
+import { budgetScope, categoryScope, paceStatus, projectedSpend, reservedByBudgets } from "@gullak/core/budgets";
+import { flowOf, isInvestment, lookup, type Flow } from "@gullak/core/flows";
+import { normaliseTags } from "@gullak/core/tags";
 import type {
   Account,
   AccountInput,
@@ -34,7 +34,7 @@ import type {
   Summary,
   TransactionPatch,
   Txn,
-} from "./types";
+} from "@gullak/core/api/types";
 
 const KEY = "gullak.static.v2";
 const REVIEW_THRESHOLD = 0.7;

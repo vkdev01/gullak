@@ -3,10 +3,10 @@
 import Link from "next/link";
 import AccountForm from "@/components/money/AccountForm";
 import RemoveAccount from "@/components/money/RemoveAccount";
-import { useMoney } from "@/hooks/useMoney";
-import { ACCOUNT_TYPE_LABEL } from "@/lib/flows";
-import { money } from "@/lib/format";
-import { ledgerHref } from "@/lib/links";
+import { useMoney } from "@gullak/core/hooks/useMoney";
+import { ACCOUNT_TYPE_LABEL } from "@gullak/core/flows";
+import { money } from "@gullak/core/format";
+import { ledgerHref } from "@gullak/core/links";
 import s from "@/components/money/money.module.scss";
 
 export default function AccountsPage() {

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { api, type Category, type TransactionDetail } from "@/lib/api";
-import { money, parseRupees } from "@/lib/format";
-import { normaliseTags } from "@/lib/tags";
+import { money, parseRupees } from "@gullak/core/format";
+import { normaliseTags } from "@gullak/core/tags";
 import Button from "@/components/ui/Button";
 import CategoryPicker from "@/components/ui/CategoryPicker";
 import Select from "@/components/ui/Select";

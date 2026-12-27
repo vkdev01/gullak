@@ -1,8 +1,8 @@
 "use client";
 
-import { useAccounts } from "@/hooks/useAccounts";
-import { useCategories } from "@/hooks/useCategories";
-import { useImport } from "@/hooks/useImport";
+import { useAccounts } from "@gullak/core/hooks/useAccounts";
+import { useCategories } from "@gullak/core/hooks/useCategories";
+import { useImport } from "@gullak/core/hooks/useImport";
 import ImportPreview from "@/components/import/ImportPreview";
 import ImportResult from "@/components/import/ImportResult";
 import StatementForm from "@/components/import/StatementForm";

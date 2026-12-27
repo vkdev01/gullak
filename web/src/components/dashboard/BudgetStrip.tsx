@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { money } from "@/lib/format";
-import { ledgerHref, spendLink } from "@/lib/links";
+import { money } from "@gullak/core/format";
+import { ledgerHref, spendLink } from "@gullak/core/links";
 import type { Dashboard } from "@/lib/api";
 import s from "./dashboard.module.scss";
 

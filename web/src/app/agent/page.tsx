@@ -10,12 +10,12 @@ import MicButton from "@/components/sarvam/MicButton";
 import { openSettings } from "@/components/settings/SettingsDialog";
 import Button from "@/components/ui/Button";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { useAgent, ASK_STORAGE } from "@/hooks/useAgent";
-import { useChatModel } from "@/hooks/useChatModel";
-import { useSarvamKey } from "@/hooks/useSarvamKey";
+import { useAgent, ASK_STORAGE } from "@gullak/core/hooks/useAgent";
+import { useChatModel } from "@gullak/core/hooks/useChatModel";
+import { useSarvamKey } from "@gullak/core/hooks/useSarvamKey";
 import { api, type Account, type Dashboard, type GroupRow } from "@/lib/api";
-import { money } from "@/lib/format";
-import { CHAT_MODELS, transcribe } from "@/lib/sarvam/client";
+import { money } from "@gullak/core/format";
+import { CHAT_MODELS, transcribe } from "@gullak/core/sarvam/client";
 
 const SUGGESTIONS: { icon: IconName; title: string; text: string }[] = [
   { icon: "wallet", title: "How am I doing?", text: "Is mahine kitna bacha?" },
