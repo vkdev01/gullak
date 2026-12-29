@@ -1,8 +1,10 @@
 import os
+import re
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./gullak.db")
+# hosts hand out postgresql://, which SQLAlchemy would open with psycopg2; we ship psycopg 3
+DATABASE_URL = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", os.getenv("DATABASE_URL", "sqlite:///./gullak.db"))
 _is_sqlite = DATABASE_URL.startswith("sqlite")
 
 engine = create_engine(
