@@ -4,10 +4,19 @@ import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import type { Dashboard, GroupRow } from "@/lib/api";
 import { money, shortDate } from "@/lib/format";
+import type { Finding } from "@/lib/sarvam/advice";
 import s from "./glance.module.scss";
 
-/** The ledger at a glance, beside the chat. Refreshes after every turn. */
-export default function GlancePanel({ data, categories }: { data: Dashboard; categories: GroupRow[] }) {
+type Props = {
+  data: Dashboard;
+  categories: GroupRow[];
+  attention: Finding[];
+  onAsk: (text: string) => void;
+  disabled: boolean;
+};
+
+/** The ledger at a glance, beside the chat. Every row asks the assistant about itself. */
+export default function GlancePanel({ data, categories, attention, onAsk, disabled }: Props) {
   const top = [...categories].sort((a, b) => b.total - a.total).slice(0, 5);
 
   return (
@@ -30,6 +39,24 @@ export default function GlancePanel({ data, categories }: { data: Dashboard; cat
         </div>
       </section>
 
+      {attention.length > 0 && (
+        <section className={`${s.card} ${s.attention}`}>
+          <h2>
+            <Icon name="review" size={15} /> Needs attention
+          </h2>
+          <ul>
+            {attention.slice(0, 3).map((finding) => (
+              <li key={finding.title}>
+                <button type="button" disabled={disabled} onClick={() => onAsk(`${finding.title}: what should I do?`)}>
+                  {finding.title}
+                  <span>Ask →</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {top.length > 0 && (
         <section className={s.card}>
           <h2>
@@ -38,9 +65,11 @@ export default function GlancePanel({ data, categories }: { data: Dashboard; cat
           <ul className={s.bars}>
             {top.map((row) => (
               <li key={row.key}>
-                <span>{row.label}</span>
-                <b>{money(row.total)}</b>
-                <i style={{ width: `${Math.max((row.total / top[0].total) * 100, 4)}%` }} />
+                <button type="button" disabled={disabled} onClick={() => onAsk(`Show my ${row.label} entries this month`)}>
+                  <span>{row.label}</span>
+                  <b>{money(row.total)}</b>
+                  <i style={{ width: `${Math.max((row.total / top[0].total) * 100, 4)}%` }} />
+                </button>
               </li>
             ))}
           </ul>
@@ -55,9 +84,11 @@ export default function GlancePanel({ data, categories }: { data: Dashboard; cat
           <ul className={s.bars}>
             {data.goals.slice(0, 3).map((goal) => (
               <li key={goal.id}>
-                <span>{goal.name}</span>
-                <b>{Math.round(goal.progress_pct)}%</b>
-                <i style={{ width: `${Math.min(Math.max(goal.progress_pct, 2), 100)}%` }} />
+                <button type="button" disabled={disabled} onClick={() => onAsk(`How is my ${goal.name} goal doing?`)}>
+                  <span>{goal.name}</span>
+                  <b>{Math.round(goal.progress_pct)}%</b>
+                  <i style={{ width: `${Math.min(Math.max(goal.progress_pct, 2), 100)}%` }} />
+                </button>
               </li>
             ))}
           </ul>

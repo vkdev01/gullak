@@ -255,3 +255,6 @@ export const api = {
 export async function resetDemoData(): Promise<void> {
   demo.reset();
 }
+
+export const exportDemoData = () => demo.backup();
+export const importDemoData = (json: string) => demo.restore(json);

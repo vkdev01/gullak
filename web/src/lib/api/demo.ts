@@ -1134,6 +1134,22 @@ export const demo = {
 
   recurring: () => detectSeries(flowRows("spend"), new Date()),
 
+  backup: () => JSON.stringify(db()),
+
+  restore: (json: string) => {
+    let data: Partial<DB> | null = null;
+    try {
+      data = JSON.parse(json);
+    } catch {
+      // reported below
+    }
+    if (!Array.isArray(data?.transactions) || !Array.isArray(data?.accounts)) {
+      throw new Error("That is not a Gullak backup file.");
+    }
+    cache = migrate(data);
+    persist();
+  },
+
   reset: () => {
     cache = blank();
     persist();

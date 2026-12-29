@@ -19,16 +19,22 @@ the web app and API described below. It did not use any AI model.
 
 | Feature | What happens | Sarvam | Code |
 | --- | --- | --- | --- |
-| **Agent** | Ask, add, recategorise, delete, set budgets and goals, in any language, typed or spoken. Reads run at once and are drawn as tables from the ledger. Every change waits for **Confirm**, and additions and imports can be undone. | Sarvam 105B (function calling), Saaras v4, Bulbul v3, Language ID | [agent.ts](web/src/lib/sarvam/agent.ts) |
+| **Agent** | Ask or change anything the screens can (entries, accounts, categories, budgets, goals, rules, salary day, import undo), in any language, typed or spoken. Reads run at once and are drawn as tables from the ledger. Every change waits for **Confirm**, and additions and imports can be undone. | Sarvam 105B (function calling), Saaras v4, Bulbul v3, Language ID | [agent.ts](web/src/lib/sarvam/agent.ts) |
 | **Money coach** | “What is wrong and what should I do?” returns a health check and a monthly plan, including emergency fund and investing. Findings and amounts are computed in code; the model explains them and can act on them. | Sarvam 105B | [advice.ts](web/src/lib/sarvam/advice.ts) |
 | **Statement import in chat** | Attach a CSV, see what will be added and skipped, then confirm. No model involved. | — | [useAgent.ts](web/src/hooks/useAgent.ts) |
+| **Paste bank SMS** | Paste bank or UPI messages into the chat; each becomes an entry waiting for confirmation. | Sarvam 105B | [agent.ts](web/src/lib/sarvam/agent.ts) |
+| **Can I afford it?** | “Can I afford a 30000 rupee phone?” is answered from your balance, spending and goals. The verdict is computed in code. | Sarvam 105B | [advice.ts](web/src/lib/sarvam/advice.ts) |
+| **Voice chat** | A hands-free loop: speak, hear the answer, speak again. A change is never confirmed by voice, only by tapping. | Saaras v4, Bulbul v3 | [useVoiceMode.ts](web/src/hooks/useVoiceMode.ts) |
 | **Say it to add it** | On the Ledger, “Aaj Swiggy pe 380 aur auto ko 90” becomes separate entries waiting in Review. | Saaras v4 (code-mix), Sarvam 105B (structured output) | [capture.ts](web/src/lib/sarvam/capture.ts) |
 | **Categorise unknown merchants** | Your rules and the merchant list go first. For the rest Sarvam suggests a category with its confidence, and you confirm. | Sarvam 105B | [capture.ts](web/src/lib/sarvam/capture.ts) |
 | **Nudges in 11 languages** | Short savings nudges built from your own numbers, translated and read aloud. | Mayura v1, Bulbul v3 | [nudges.ts](web/src/lib/sarvam/nudges.ts) |
 
 The agent only proposes. Nothing it adds, changes or deletes happens until you confirm it. Pick the chat
-model next to the message box: **Fast** (Sarvam 105B Conversations) or **Deep** (Sarvam 105B with reasoning).
-The advice is general guidance, not regulated financial advice.
+model next to the message box (on phones, in **Settings**): **Fast** (Sarvam 105B Conversations) or **Deep**
+(Sarvam 105B with reasoning). The advice is general guidance, not regulated financial advice.
+
+The conversation is saved in your browser and survives a reload. In the demo, **Settings** can also download a
+backup of your data, restore it or reset it.
 
 **[Watch the demo video](https://vkdev01.github.io/gullak/demo/)** (4 minutes: the assistant with voice, then a short tour)
 
@@ -113,6 +119,9 @@ make check     # the same, then the production build: exactly what CI runs
 
 Or individually: `make test-api`, `make test-web`, `make typecheck`, `make build`.
 
+With the API running on port 8000, `cd web && npm run check:api` drives every assistant action against it
+(it writes test data, so use a throwaway database).
+
 CI runs both on every push and pull request.
 
 ## What each milestone proves
@@ -173,7 +182,11 @@ Push to `main` → `pages.yml` builds `web/` as a static export with the base pa
 `actions/configure-pages` and publishes it to Pages. To host elsewhere, run `npm run build` in
 `web/` and serve `web/out/`; set `NEXT_PUBLIC_API_URL` at build time to point the app at a live API.
 
+**Full stack on Render:** [render.yaml](render.yaml) describes the database, the API and the web app. In
+Render choose **New → Blueprint** and pick this repository. On the free plan the API sleeps when idle and
+the database expires after 30 days.
+
 ## Deliberately not yet
 
-PDF statements, SMS parsing, splits, attachments and proactive notifications. Those arrive in MVP 3
+PDF statements, automatic SMS reading, splits, attachments and proactive notifications. Those arrive in MVP 3
 through MVP 5; the roadmap lives in the planning documents.

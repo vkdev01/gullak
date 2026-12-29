@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { MODE_STORAGE, type Mode } from "@/components/layout/ModeSwitch";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import { CHAT_STORAGE } from "@/hooks/useAgent";
 import { useChatModel } from "@/hooks/useChatModel";
 import { useSarvamKey } from "@/hooks/useSarvamKey";
-import { isDemoMode, resetDemoData } from "@/lib/api";
+import { exportDemoData, importDemoData, isDemoMode, resetDemoData } from "@/lib/api";
+import { todayISO } from "@/lib/format";
 import { CHAT_MODELS, identify } from "@/lib/sarvam/client";
 import s from "./settings.module.scss";
 
@@ -23,6 +25,34 @@ export default function SettingsDialog() {
   const [draft, setDraft] = useState("");
   const [mode, setMode] = useState<Mode>("agent");
   const [check, setCheck] = useState<{ ok?: boolean; text: string } | null>(null);
+  const [backupError, setBackupError] = useState("");
+  const file = useRef<HTMLInputElement>(null);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([exportDemoData()], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `gullak-backup-${todayISO()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function restore(e: ChangeEvent<HTMLInputElement>) {
+    const chosen = e.target.files?.[0];
+    e.target.value = "";
+    if (!chosen) return;
+    setBackupError("");
+    try {
+      if (chosen.size > 5_000_000) throw new Error("That file is too large to be a Gullak backup.");
+      const text = await chosen.text();
+      if (!window.confirm("Replace the data in this browser with the backup?")) return;
+      importDemoData(text);
+      localStorage.removeItem(CHAT_STORAGE);
+      window.location.reload();
+    } catch (err) {
+      setBackupError((err as Error).message);
+    }
+  }
 
   useEffect(() => {
     const show = () => {
@@ -162,18 +192,29 @@ export default function SettingsDialog() {
               <h3>
                 <Icon name="ledger" size={16} /> Demo data
               </h3>
-              <p>Everything in this demo lives in your browser.</p>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={async () => {
-                  if (!window.confirm("Delete everything you have added to this demo?")) return;
-                  await resetDemoData();
-                  window.location.reload();
-                }}
-              >
-                Reset demo data
-              </Button>
+              <p>Everything in this demo lives in your browser. Download a copy to keep it or move it.</p>
+              <div className={s.saved}>
+                <Button size="sm" variant="ghost" onClick={download}>
+                  Download backup
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => file.current?.click()}>
+                  Restore…
+                </Button>
+                <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void restore(e)} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={async () => {
+                    if (!window.confirm("Delete everything you have added to this demo?")) return;
+                    localStorage.removeItem(CHAT_STORAGE);
+                    await resetDemoData();
+                    window.location.reload();
+                  }}
+                >
+                  Reset demo data
+                </Button>
+              </div>
+              {backupError && <p className={s.bad}>{backupError}</p>}
             </section>
           )}
         </DialogPanel>

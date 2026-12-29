@@ -22,6 +22,25 @@ type Input = {
   needsReview: number;
 };
 
+/** Can a purchase be paid for without touching bills, savings plans or the emergency cushion? */
+export function afford(price: number, d: Dashboard, summary: MoneySummary, health: Health) {
+  const cushion = health.averageSpend * 3;
+  const spare = Math.max(summary.liquid - summary.owed - cushion, 0);
+  const free = Math.max(d.free_to_spend, 0);
+  const verdict: "yes" | "from_savings" | "not_now" = price <= free ? "yes" : price <= free + spare ? "from_savings" : "not_now";
+  const short = Math.max(price - free, 0);
+  return {
+    verdict,
+    price,
+    free,
+    leftAfter: Math.max(free - price, 0),
+    perDayAfter: d.days_left > 0 ? Math.max(free - price, 0) / d.days_left : 0,
+    fromSavings: verdict === "from_savings" ? short : 0,
+    cushion,
+    monthsToSave: verdict !== "yes" && health.surplus > 0 ? Math.ceil(short / health.surplus) : null,
+  };
+}
+
 const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
 const hundred = (paise: number) => Math.round(paise / 10_000) * 10_000;
 

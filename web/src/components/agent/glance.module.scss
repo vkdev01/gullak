@@ -68,13 +68,42 @@
 }
 
 .bars {
-  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; font-size: 12.5px; }
+  button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+    width: 100%;
+    text-align: left;
+    font-size: 12.5px;
+
+    &:hover:not(:disabled) span { color: t.$green; }
+    &:disabled { cursor: default; }
+  }
+
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   b { @include m.figure; font-size: 12px; }
   i { grid-column: 1 / -1; height: 6px; border-radius: 3px; }
 
   @for $n from 1 through list.length(t.$accents) {
     li:nth-child(#{$n}) i { background: list.nth(t.$accents, $n); }
+  }
+}
+
+.attention {
+  border-color: t.$butter;
+  background: t.$butter-soft;
+
+  button {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    font-size: 12.5px;
+    color: t.$butter-ink;
+
+    span { flex: none; font-weight: 700; }
+    &:disabled { cursor: default; }
   }
 }
 

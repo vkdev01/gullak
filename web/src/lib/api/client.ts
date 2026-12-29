@@ -13,7 +13,11 @@ export function getToken(): string | null {
 export function setToken(token: string | null) {
   if (typeof window === "undefined") return;
   if (token) window.localStorage.setItem(TOKEN_KEY, token);
-  else window.localStorage.removeItem(TOKEN_KEY);
+  else {
+    window.localStorage.removeItem(TOKEN_KEY);
+    // the saved chat holds this account's figures
+    if (API) window.localStorage.removeItem("gullak.chat");
+  }
 }
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

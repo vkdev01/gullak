@@ -10,7 +10,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit -p .",
     "check:demo": "tsc src/lib/api/demo.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-demo-store.mjs",
-    "check:sarvam": "tsc src/lib/api/demo.ts src/lib/sarvam/*.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-sarvam.mjs"
+    "check:sarvam": "tsc src/lib/api/index.ts src/lib/sarvam/*.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-sarvam.mjs && NEXT_PUBLIC_API_URL=demo node scripts/probe-parity.mjs",
+    "check:api": "tsc src/lib/api/index.ts src/lib/sarvam/*.ts --outDir .probe --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node scripts/probe-parity.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

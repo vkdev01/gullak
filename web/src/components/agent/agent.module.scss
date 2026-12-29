@@ -48,7 +48,7 @@
   &:disabled { opacity: 0.5; cursor: default; }
 }
 
-.body { display: flex; flex: 1; min-height: 0; max-width: 1220px; width: 100%; margin: 0 auto; }
+.body { display: flex; flex: 1; min-height: 0; max-width: 1500px; width: 100%; margin: 0 auto; }
 
 .column { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 
@@ -162,6 +162,91 @@
   background: t.$butter-soft;
   color: t.$butter-ink;
   font-size: 13px;
+}
+
+.open {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: t.$brand;
+  color: t.$card;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.followups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 40px;
+
+  @include m.mq(sm) { padding-left: 0; }
+
+  button {
+    padding: 6px 13px;
+    border: 1px solid t.$green;
+    border-radius: 999px;
+    background: t.$card;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: t.$green;
+
+    &:hover { background: t.$green-soft; }
+  }
+}
+
+.voiceBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: t.$deep;
+  color: t.$on-dark;
+  font-size: 13px;
+
+  > span:last-of-type { flex: 1; min-width: 0; }
+
+  button {
+    flex: none;
+    padding: 5px 14px;
+    border: 1px solid t.$glass-line;
+    border-radius: 999px;
+    font-size: 12px;
+    color: t.$on-dark;
+  }
+}
+
+.pulse {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: t.$mint;
+  animation: beat 1.1s ease-in-out infinite;
+}
+
+@keyframes beat { 50% { transform: scale(1.6); opacity: 0.5; } }
+
+.handsFree {
+  flex: none;
+  border: 1px solid t.$line;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$green;
+  white-space: nowrap;
+
+  &:disabled { opacity: 0.4; cursor: default; }
+
+  @include m.mq(sm) { padding: 6px 8px; font-size: 11.5px; }
+}
+
+// the model can still be changed in Settings
+.modelPick {
+  @include m.mq(sm) { display: none; }
 }
 
 .mine {
@@ -339,11 +424,11 @@
 
 .inputBar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 4px;
   padding: 7px;
   border: 1px solid t.$line;
-  border-radius: 999px;
+  border-radius: 24px;
   background: t.$card;
   box-shadow: t.$shadow-lift;
 
@@ -357,8 +442,15 @@
   outline: 0;
   background: transparent;
   padding: 8px 4px;
+  font: inherit;
   font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  max-height: 120px;
+  field-sizing: content;
 }
+
+.modelPick, .handsFree { align-self: center; }
 
 .modelPick {
   flex: none;

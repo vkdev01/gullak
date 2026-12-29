@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import RichText, { plainText } from "@/components/agent/RichText";
 import SpeakButton from "@/components/sarvam/SpeakButton";
 import Button from "@/components/ui/Button";
@@ -22,6 +23,11 @@ function LedgerCard({ card }: { card: Card }) {
   return (
     <div className={s.card}>
       <h3>{card.title}</h3>
+      {card.link && (
+        <Link href={card.link.href} className={s.open}>
+          {card.link.label}
+        </Link>
+      )}
       <ul className={card.tiles ? s.tiles : s.rows}>
         {card.rows.map((row, i) => (
           <li key={`${row.label}-${i}`} className={row.warn ? s.warn : undefined}>

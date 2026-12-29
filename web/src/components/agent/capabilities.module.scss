@@ -1,0 +1,39 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 220px;
+  flex: none;
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 8px 18px 16px;
+
+  @media (max-width: 1239px) { display: none; }
+
+  section { display: flex; flex-direction: column; gap: 1px; }
+
+  h2 {
+    @include m.kicker;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px 4px;
+    color: t.$green;
+  }
+
+  button {
+    padding: 6px 10px;
+    border-radius: t.$radius-sm;
+    text-align: left;
+    font-size: 13px;
+    color: t.$ink2;
+
+    &:hover:not(:disabled) { background: t.$card; color: t.$green-ink; box-shadow: t.$shadow; }
+    &:disabled { opacity: 0.45; cursor: default; }
+  }
+
+  p { display: flex; gap: 6px; margin: 0; padding: 0 10px; font-size: 11.5px; color: t.$dim; }
+}

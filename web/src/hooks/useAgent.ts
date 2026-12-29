@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
-import { createAgent, type Action, type Agent, type Card, type Outcome, type Turn } from "@/lib/sarvam/agent";
+import { createAgent, type Action, type Agent, type AgentState, type Card, type Outcome, type Turn } from "@/lib/sarvam/agent";
 import { MODEL_STORAGE } from "@/lib/sarvam/client";
 
 /** Where the dashboard leaves a question for the assistant to pick up. */
@@ -19,14 +19,45 @@ export type Message =
       actions: Action[];
       state?: "waiting" | "working" | "done" | "cancelled" | "undone";
       outcomes?: Outcome[];
+      followups?: string[];
       /** A statement import: run by the app itself, not through the model. */
       local?: boolean;
     }
   | { id: number; role: "error"; text: string };
 
+export const CHAT_STORAGE = "gullak.chat";
+
 // outlives the page, so switching to the dashboard and back keeps the conversation
 const session: { key: string; agent: Agent | null; messages: Message[] } = { key: "", agent: null, messages: [] };
 let nextId = 1;
+let restored = false;
+
+function stored(): { messages: Message[]; agent?: AgentState } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHAT_STORAGE) ?? "null");
+    if (Array.isArray(saved?.messages)) return saved;
+  } catch {
+    // a damaged chat is not worth a broken page
+  }
+  return { messages: [] };
+}
+
+/** Functions cannot be stored, so a restored change can be read but no longer run or undone. */
+function restore() {
+  if (restored) return;
+  restored = true;
+  session.messages = stored().messages.map((m) =>
+    m.role === "gullak" && (m.state === "waiting" || m.state === "working") ? { ...m, state: "cancelled" } : m,
+  );
+  nextId = Math.max(0, ...session.messages.map((m) => m.id)) + 1;
+}
+
+function save() {
+  localStorage.setItem(
+    CHAT_STORAGE,
+    JSON.stringify({ messages: session.messages.slice(-40), agent: session.agent?.state() ?? stored().agent }),
+  );
+}
 
 export function useAgent(apiKey: string) {
   const [messages, setMessages] = useState<Message[]>(session.messages);
@@ -36,14 +67,18 @@ export function useAgent(apiKey: string) {
   const update = useCallback((change: (list: Message[]) => Message[]) => {
     session.messages = change(session.messages);
     setMessages(session.messages);
+    save();
   }, []);
 
-  useEffect(() => setMessages(session.messages), []);
+  useEffect(() => {
+    restore();
+    setMessages(session.messages);
+  }, []);
 
   const agent = () => {
     if (!session.agent || session.key !== apiKey) {
       // read per turn, so a change applies without losing the conversation
-      session.agent = createAgent(apiKey, api, () => localStorage.getItem(MODEL_STORAGE) ?? "");
+      session.agent = createAgent(apiKey, api, () => localStorage.getItem(MODEL_STORAGE) ?? "", stored().agent);
       session.key = apiKey;
     }
     return session.agent;
@@ -52,11 +87,11 @@ export function useAgent(apiKey: string) {
   const patch = (id: number, change: Partial<Extract<Message, { role: "gullak" }>>) =>
     update((list) => list.map((m) => (m.id === id && m.role === "gullak" ? { ...m, ...change } : m)));
 
-  const say = (turn: Turn) =>
-    update((list) => [
-      ...list,
-      { id: nextId++, role: "gullak", ...turn, state: turn.actions.length ? "waiting" : undefined },
-    ]);
+  const say = (turn: Turn) => {
+    const id = nextId++;
+    update((list) => [...list, { id, role: "gullak", ...turn, state: turn.actions.length ? "waiting" : undefined }]);
+    return { id, ...turn };
+  };
 
   const closePending = () =>
     update((list) =>
@@ -64,12 +99,12 @@ export function useAgent(apiKey: string) {
     );
 
   /** One request at a time: the conversation history cannot take two at once. */
-  async function exclusively(label: string, work: () => Promise<void>) {
+  async function exclusively<T>(label: string, work: () => Promise<T>): Promise<T | undefined> {
     if (locked.current) return;
     locked.current = true;
     setBusy(label);
     try {
-      await work();
+      return await work();
     } catch (e) {
       update((list) => [...list, { id: nextId++, role: "error", text: (e as Error).message }]);
     } finally {
@@ -85,7 +120,7 @@ export function useAgent(apiKey: string) {
       closePending();
       update((list) => [...list, { id: nextId++, role: "user", text }]);
       setBusy("Thinking…");
-      say(await agent().send(text));
+      return say(await agent().send(text));
     });
 
   const confirm = (id: number) =>
@@ -94,7 +129,7 @@ export function useAgent(apiKey: string) {
       const { outcomes, turn } = await agent().confirm();
       // nothing to run means the conversation that proposed it is gone, e.g. the key changed
       patch(id, outcomes.length ? { state: "done", outcomes } : { state: "cancelled" });
-      if (turn.text || turn.cards.length || turn.actions.length) say(turn);
+      if (turn.text || turn.cards.length || turn.actions.length) return say(turn);
     });
 
   const cancel = (id: number) => {
@@ -158,6 +193,7 @@ export function useAgent(apiKey: string) {
   const reset = () => {
     if (locked.current) return;
     session.agent = null;
+    localStorage.removeItem(CHAT_STORAGE);
     update(() => []);
   };
 
