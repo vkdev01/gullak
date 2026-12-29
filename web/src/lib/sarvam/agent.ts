@@ -755,6 +755,7 @@ export function createAgent(
           ? { note: `salary not recorded yet; free_to_spend assumes last period's income of ${rupees(incomeBase(d))}` }
           : {}),
         spent: rupees(d.spent),
+        saved_so_far: rupees(d.income - d.spent),
         invested: rupees(d.invested),
         bills_still_due: rupees(d.committed),
         free_to_spend: rupees(d.free_to_spend),
@@ -804,7 +805,9 @@ export function createAgent(
         "name specific stocks or schemes or promise returns. Every amount must come from the snapshot or a function " +
         "result; never invent one or work out percentages yourself, and never claim something changed unless a " +
         "function result says so. When the user asks you to carry out your own suggestion, call the function with " +
-        "your suggested type and amount instead of asking again. " +
+        "your suggested type and amount instead of asking again. Starting an investment or setting its instalment only " +
+        "needs add_account or update_account; record a payment only when the user says they paid, and then with " +
+        "move_money into that account, never add_entries. " +
         "To change the ledger, call the matching function straight away: the app asks the user to confirm, so do " +
         "not ask first. A missing date means today and a missing account means the main one, so an amount and a " +
         "word such as \"450 petrol\" is enough to add it. To change or delete existing entries call search_entries " +
@@ -831,7 +834,11 @@ export function createAgent(
         tools,
         tool_choice: round === 4 ? "none" : "auto",
       });
-      const text = reply.content?.trim() ?? "";
+      // the model sometimes writes its own stand-in for a button the app draws
+      const text = (reply.content ?? "")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/^[ \t]*\[[^\]\n]*\][ \t]*$/gm, "")
+        .trim();
       if (!reply.tool_calls?.length) {
         history.push({ role: "assistant", content: text });
         return { text: text || "I did not get that. Say it another way?", cards, actions: [], followups: followups() };
