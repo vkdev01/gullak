@@ -6,9 +6,10 @@ import { setToken } from "@/lib/api";
 import { openSettings } from "@/components/settings/SettingsDialog";
 import { ledgerHref } from "@/lib/links";
 import { navGroups } from "@/config/site";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import s from "./CommandPalette.module.scss";
 
-type Command = { id: string; label: string; hint: string; run: () => void };
+type Command = { id: string; label: string; hint: string; icon: IconName; run: () => void };
 
 export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
@@ -26,16 +27,19 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const commands = useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
     const base: Command[] = [
-      ...navGroups.flatMap((g) => g.items.map((item) => ({ id: item.href, label: item.label, hint: "Go to", run: go(item.href) }))),
-      { id: "add", label: "Add a transaction", hint: "Action", run: go("/ledger/?add=1") },
-      { id: "settings", label: "Settings and assistant key", hint: "Action", run: openSettings },
-      { id: "review", label: "Rows that need a look", hint: "Ledger", run: go(ledgerHref({ view: "review" })) },
-      { id: "uncat", label: "Uncategorised rows", hint: "Ledger", run: go(ledgerHref({ view: "uncategorised" })) },
-      { id: "income", label: "Money in this month", hint: "Ledger", run: go(ledgerHref({ direction: "credit" })) },
+      ...navGroups.flatMap((g) =>
+        g.items.map((item) => ({ id: item.href, label: item.label, hint: "Go to", icon: item.icon, run: go(item.href) })),
+      ),
+      { id: "add", label: "Add a transaction", hint: "Action", icon: "plus", run: go("/ledger/?add=1") },
+      { id: "settings", label: "Settings and assistant key", hint: "Action", icon: "settings", run: openSettings },
+      { id: "review", label: "Rows that need a look", hint: "Ledger", icon: "review", run: go(ledgerHref({ view: "review" })) },
+      { id: "uncat", label: "Uncategorised rows", hint: "Ledger", icon: "ledger", run: go(ledgerHref({ view: "uncategorised" })) },
+      { id: "income", label: "Money in this month", hint: "Ledger", icon: "income", run: go(ledgerHref({ direction: "credit" })) },
       {
         id: "signout",
         label: "Sign out",
         hint: "Account",
+        icon: "signout",
         run: () => {
           setToken(null);
           router.push("/login/");
@@ -45,7 +49,16 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     const q = query.trim().toLowerCase();
     const matches = q ? base.filter((c) => c.label.toLowerCase().includes(q)) : base;
     return q
-      ? [...matches, { id: "search", label: `Search the ledger for “${query.trim()}”`, hint: "All time", run: go(ledgerHref({ q: query.trim(), when: "all" })) }]
+      ? [
+          ...matches,
+          {
+            id: "search",
+            label: `Search the ledger for “${query.trim()}”`,
+            hint: "All time",
+            icon: "search" as const,
+            run: go(ledgerHref({ q: query.trim(), when: "all" })),
+          },
+        ]
       : matches;
   }, [query, router]);
 
@@ -105,7 +118,10 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
               onMouseEnter={() => setActive(i)}
               onClick={() => run(cmd)}
             >
-              <span>{cmd.label}</span>
+              <span className={s.label}>
+                <Icon name={cmd.icon} size={15} />
+                {cmd.label}
+              </span>
               <em>{cmd.hint}</em>
             </li>
           ))}

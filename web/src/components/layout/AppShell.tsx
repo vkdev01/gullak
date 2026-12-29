@@ -35,14 +35,21 @@ function AccountMenu({ me, compact = false }: { me: Me; compact?: boolean }) {
       <MenuItems anchor={compact ? "bottom end" : "top start"} transition className={s.menu}>
         <MenuItem>
           <button type="button" onClick={openSettings}>
+            <Icon name="settings" size={15} />
             Settings
           </button>
         </MenuItem>
         <MenuItem>
-          <Link href="/accounts/">Accounts &amp; net worth</Link>
+          <Link href="/accounts/">
+            <Icon name="accounts" size={15} />
+            Accounts &amp; net worth
+          </Link>
         </MenuItem>
         <MenuItem>
-          <Link href="/budgets/">Salary day &amp; budgets</Link>
+          <Link href="/budgets/">
+            <Icon name="budget" size={15} />
+            Salary day &amp; budgets
+          </Link>
         </MenuItem>
         <MenuSeparator className={s.menuRule} />
         <MenuItem>
@@ -53,6 +60,7 @@ function AccountMenu({ me, compact = false }: { me: Me; compact?: boolean }) {
               router.push("/login/");
             }}
           >
+            <Icon name="signout" size={15} />
             Sign out
           </button>
         </MenuItem>
@@ -133,7 +141,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <Link href="/demo/" className={s.settingsBtn}>
-          <Icon name="volume" size={17} />
+          <Icon name="play" size={17} />
           Watch the demo
         </Link>
         <button type="button" className={s.settingsBtn} onClick={openSettings}>
@@ -151,6 +159,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <nav className={s.topNav} aria-label="Main">
           {links.map((item) => (
             <Link key={item.href} href={item.href} className={trim(item.href) === pathname ? s.on : undefined}>
+              <Icon name={item.icon} size={15} />
               {item.label}
             </Link>
           ))}

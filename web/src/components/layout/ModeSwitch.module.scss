@@ -10,11 +10,14 @@
   background: t.$sunken;
 
   a {
+    display: flex;
     flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 12px;
-    text-align: center;
     white-space: nowrap;
     color: t.$ink2;
   }

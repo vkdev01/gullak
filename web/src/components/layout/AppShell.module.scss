@@ -119,7 +119,7 @@
   &[data-closed] { opacity: 0; }
 
   a, button {
-    display: block; width: 100%; text-align: left; padding: 7px 9px; border-radius: 4px; font-size: 13px;
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 7px 9px; border-radius: 4px; font-size: 13px;
     &[data-focus] { background: t.$green-soft; color: t.$green-ink; }
   }
 }
@@ -148,6 +148,7 @@
   &::-webkit-scrollbar { display: none; }
 
   a {
+    display: flex; align-items: center; gap: 6px;
     padding: 6px 12px; border-radius: 999px; font-size: 13px; color: t.$ink2; white-space: nowrap;
   }
 

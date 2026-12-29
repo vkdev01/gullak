@@ -18,6 +18,8 @@ const PATHS = {
   plus: "M12 5v14M5 12h14",
   chart: "M5 20v-9M12 20V4M19 20v-6",
   search: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4.200-4.200",
+  signout: "M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 16l-4-4 4-4M6 12h10",
+  play: "M7 4.500v15l12-7.500z",
   settings:
     "M4 7h9M17 7h3M15 5a2 2 0 100 4 2 2 0 000-4zM4 17h3M11 17h9M9 15a2 2 0 100 4 2 2 0 000-4z",
 } as const;
