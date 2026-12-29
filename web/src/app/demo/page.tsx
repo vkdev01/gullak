@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Gullak — demo video" };
 export default function DemoPage() {
   return (
     <main className={s.page}>
-      <h1>Gullak in four minutes</h1>
+      <h1>Gullak in six minutes</h1>
       <p>The assistant in Hinglish, Hindi and Tamil, followed by a short tour of the app.</p>
       {/* relative, so it resolves under the GitHub Pages base path */}
       <video className={s.video} src="../gullak-demo.mp4" controls playsInline preload="metadata" />

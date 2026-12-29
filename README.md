@@ -36,7 +36,7 @@ model next to the message box (on phones, in **Settings**): **Fast** (Sarvam 105
 The conversation is saved in your browser and survives a reload. In the demo, **Settings** can also download a
 backup of your data, restore it or reset it.
 
-**[Watch the demo video](https://vkdev01.github.io/gullak/demo/)** (4 minutes: the assistant with voice, then a short tour)
+**[Watch the demo video](https://vkdev01.github.io/gullak/demo/)** (6 minutes: the assistant with voice, then a short tour)
 
 ### Try it
 
