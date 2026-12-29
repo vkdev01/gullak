@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import { listen, type Listening } from "@/lib/record";
 import s from "./sarvam.module.scss";
 
 type Props = {
@@ -13,48 +14,30 @@ type Props = {
   onError: (message: string) => void;
 };
 
-/** Press to record, press again to send; stops itself before Saaras' 30 second limit. */
+/** Press once and speak; it sends when you pause. Pressing again sends at once. */
 export default function MicButton({ disabled, compact, onClip, onError }: Props) {
   const [recording, setRecording] = useState(false);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const session = useRef<AbortController | null>(null);
+  const active = useRef<Listening | null>(null);
 
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-      const active = recorder.current;
-      if (active && active.state !== "inactive") {
-        active.onstop = null;
-        active.stop();
-        active.stream.getTracks().forEach((t) => t.stop());
-      }
-    },
-    [],
-  );
-
-  const stop = () => {
-    clearTimeout(timer.current);
-    if (recorder.current?.state === "recording") recorder.current.stop();
-  };
+  useEffect(() => () => session.current?.abort(), []);
 
   async function start() {
+    session.current?.abort();
+    const controller = new AbortController();
+    session.current = controller;
+    setRecording(true);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const next = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      next.ondataavailable = (e) => chunks.push(e.data);
-      next.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        setRecording(false);
-        onClip(new Blob(chunks, { type: next.mimeType.split(";")[0] }));
-      };
-      recorder.current = next;
-      next.start();
-      setRecording(true);
-      timer.current = setTimeout(stop, 29_000);
+      active.current = await listen(controller.signal);
+      const clip = await active.current.clip;
+      if (controller.signal.aborted) return;
+      if (clip) onClip(clip);
+      else onError("Didn't catch that. Tap the mic and try again.");
     } catch {
       onError("Could not use the microphone. Allow access, or type instead.");
     }
+    active.current = null;
+    setRecording(false);
   }
 
   return (
@@ -65,12 +48,12 @@ export default function MicButton({ disabled, compact, onClip, onError }: Props)
       className={`${compact ? s.micRound : ""} ${recording ? s.recording : ""}`}
       disabled={disabled && !recording}
       aria-pressed={recording}
-      aria-label={recording ? "Stop recording" : "Speak"}
-      title={recording ? "Stop recording" : "Speak"}
-      onClick={() => (recording ? stop() : void start())}
+      aria-label={recording ? "Send now" : "Speak"}
+      title={recording ? "Listening: sends when you pause" : "Speak"}
+      onClick={() => (recording ? active.current?.finish() : void start())}
     >
       <Icon name={recording ? "stop" : "mic"} size={compact ? 18 : 15} />
-      {!compact && (recording ? "Stop" : "Speak")}
+      {!compact && (recording ? "Listening…" : "Speak")}
     </Button>
   );
 }

@@ -1,55 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { listen } from "@/lib/record";
 import { speak, spokenLanguage, transcribe } from "@/lib/sarvam/client";
 
 export type VoiceState = "off" | "listening" | "thinking" | "speaking" | "confirm";
 
 export type Spoken = { text: string; waiting: boolean };
-
-const SILENCE_MS = 1300;
-const LOUD = 0.02;
-
-/** Records until the speaker pauses. Resolves to null if nothing was said. */
-function record(signal: AbortSignal): Promise<Blob | null> {
-  return new Promise((resolve, reject) => {
-    navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-      const recorder = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      const audio = new AudioContext();
-      const analyser = audio.createAnalyser();
-      audio.createMediaStreamSource(stream).connect(analyser);
-      const samples = new Float32Array(analyser.fftSize);
-      const started = Date.now();
-      let heard = 0;
-
-      const tick = setInterval(() => {
-        analyser.getFloatTimeDomainData(samples);
-        const level = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
-        const now = Date.now();
-        if (level > LOUD) heard = now;
-        // Saaras takes clips up to 30 seconds
-        const done = heard ? now - heard > SILENCE_MS : now - started > 8000;
-        if (done || now - started > 28_000) stop();
-      }, 100);
-
-      function stop() {
-        clearInterval(tick);
-        signal.removeEventListener("abort", stop);
-        if (recorder.state === "recording") recorder.stop();
-      }
-
-      recorder.ondataavailable = (e) => chunks.push(e.data);
-      recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        void audio.close();
-        resolve(heard && !signal.aborted ? new Blob(chunks, { type: recorder.mimeType.split(";")[0] }) : null);
-      };
-      signal.addEventListener("abort", stop);
-      recorder.start();
-    }, reject);
-  });
-}
 
 function play(url: string, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
@@ -109,7 +66,7 @@ export function useVoiceMode(
           if (reply.waiting) return setState("confirm");
         }
         setState("listening");
-        const clip = await record(signal);
+        const clip = await (await listen(signal)).clip;
         if (signal.aborted) return;
         if (!clip) return stop();
         setState("thinking");
